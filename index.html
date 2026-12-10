@@ -294,13 +294,59 @@ button { font-family: inherit; }
 .music.on { animation: ring .5s ease-in-out infinite alternate; }
 @keyframes ring { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
 
+/* ================= v7: 3D world + cinematic full-screen look ================= */
+#world { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; }
+.moon { z-index: 12; pointer-events: none; }
+@media (max-width: 600px) { .moon { right: auto; left: 7vw; top: calc(var(--safe-t) + 44px); width: 46px; height: 46px; } }
+body.has3d .sky, body.has3d #stars, body.has3d .hills, body.has3d #snow { display: none; }
+.screen:not(.full):not(.vscreen)::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 70vh; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(4,3,22,.82) 0%, rgba(4,3,22,.45) 50%, transparent 100%); }
+.panel { background: transparent; box-shadow: none; padding: 6px 4px 10px; color: #fff; overflow: visible; max-width: 480px; }
+.panel::before { display: none; }
+.panel h1, .panel h2, .sig .name { background: linear-gradient(180deg, #fff8e1 0%, #ffd166 55%, #ff9f43 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 3px 0 rgba(122,15,31,.55)) drop-shadow(0 0 22px rgba(255,170,60,.45)); }
+.panel h1 { font-size: clamp(48px, 15vw, 76px); line-height: 1; }
+.panel h2 { font-size: clamp(36px, 11vw, 52px); }
+.panel p { color: #efeaff; font-size: 17px; text-shadow: 0 2px 12px rgba(0,0,0,.75); }
+.kick { color: #7cf5c8; text-shadow: 0 0 14px rgba(124,245,200,.7); letter-spacing: .32em; }
+.steps li { color: #f4f1ff; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+.steps li::before { background: linear-gradient(135deg, #ff6b81, #d62839); box-shadow: 0 0 14px rgba(255,77,109,.7); }
+.hud { color: #7cf5c8; text-shadow: 0 0 10px rgba(124,245,200,.6); }
+.bar { background: rgba(255,255,255,.18); }
+.bar i { background: linear-gradient(90deg, #4dff9a, #4dc3ff); box-shadow: 0 0 12px #4dc3ff; }
+.btn { background: linear-gradient(135deg, #ff5d73, #d62839); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3), 0 10px 30px rgba(214,40,57,.55), 0 0 34px rgba(255,77,109,.35); }
+.btn:active { transform: scale(.95); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3), 0 4px 14px rgba(214,40,57,.5); }
+.btn.gold { background: linear-gradient(135deg, #ffe7a3, #ffb703); color: #4a2f00; box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 0 10px 30px rgba(255,183,3,.45), 0 0 34px rgba(255,214,102,.4); }
+.demo { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); }
+.summary { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.sig { color: #efeaff; } .link { color: #c9c3ff; }
+#locks, .music { background: rgba(12,8,40,.55); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #fff; }
+.mcard .b { box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 8px 20px rgba(0,0,0,.45); }
+body.has3d .biggift { display: none; }
+#final::before { height: 100vh !important; background: linear-gradient(180deg, rgba(4,3,22,.8) 0%, rgba(4,3,22,.55) 60%, rgba(4,3,22,.7) 100%) !important; }
+.shake-ui { position: fixed; left: 50%; top: calc(var(--safe-t) + 175px); transform: translate(-50%, -50%); z-index: 12; text-align: center; color: #fff; pointer-events: none; width: 90vw; }
+.shake-ui .ph { font-size: 34px; vertical-align: middle; display: inline-block; animation: phshake .45s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(255,214,102,.8)); }
+@keyframes phshake { 0%,100% { transform: rotate(-16deg) translateX(-6px); } 50% { transform: rotate(16deg) translateX(6px); } }
+.shake-ui .lbl { display: inline-block; vertical-align: middle; margin-left: 8px; font: 800 19px/1.2 Poppins, sans-serif; text-shadow: 0 2px 14px rgba(0,0,0,.8); }
+.shake-ui .pips { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
+.shake-ui .pips i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #ffd166; transition: all .2s; }
+.shake-ui .pips i.on { background: #ffd166; box-shadow: 0 0 14px #ffd166; transform: scale(1.25); }
+#tapGift { position: fixed; left: 50%; top: 44%; width: 70vw; max-width: 360px; height: 34vh; transform: translate(-50%, -50%); z-index: 11; background: transparent; border: 0; cursor: pointer; }
+.flyitem { position: fixed; z-index: 40; font-size: 54px; pointer-events: none; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/MotionPathPlugin.min.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<script type="module" src="js/world.js"></script>
 </head>
 <body>
+<canvas id="world" aria-hidden="true"></canvas>
 <div class="sky"></div>
+<audio id="bgm" src="audio/music.mp3" loop preload="auto"></audio>
+<audio id="bgmEpic" src="audio/epic.mp3" loop preload="none"></audio>
 <div id="stars"></div>
 <div class="moon" id="moon"></div>
 <svg class="hills" viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true">
@@ -379,6 +425,8 @@ button { font-family: inherit; }
     <div class="lid"><b>🎀</b></div>
     <div class="box"></div>
   </div>
+  <div class="shake-ui hidden" id="shakeUI"><span class="ph">📱</span><span class="lbl" id="shakeLbl">Shake your phone!</span><div class="pips"><i></i><i></i><i></i></div></div>
+  <button id="tapGift" class="hidden" aria-label="Tap the gift"></button>
   <button class="btn gold hidden" id="toHub" style="margin-top:5vh">See my surprises ✨</button>
 </section>
 
@@ -683,7 +731,10 @@ const SANTA_SPOT = {   // where Santa stands and what he says on each screen
 let curScreen = "intro";
 function go(id) {
   if (id !== curScreen && !reduce) gsap.fromTo("#wipe", { x: 0, xPercent: 0, visibility: "visible" }, { xPercent: 125, duration: .6, ease: "power3.in", overwrite: true, onComplete: () => gsap.set("#wipe", { visibility: "hidden" }) });
-  curScreen = id;
+  if (id !== curScreen) sfx("whoosh", .22);
+  curScreen = id; window.__screen = id;
+  $("moon").style.display = ["intro", "g1", "g2", "gift", "hub", "final"].includes(id) ? "" : "none";
+  if (window.World && World.ready) World.goto(id);
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   $(id).classList.add("active");
   $(id).scrollTop = 0;
@@ -715,10 +766,10 @@ async function intro() {
   talk("But my elves locked it with 3 magic locks… 🔒 Help me open them?");
   $("start").classList.remove("hidden"); $("start").classList.add("pop-in");
 }
-$("start").addEventListener("click", () => { startMusic(); go("g1"); startCatch(); });
+$("start").addEventListener("click", () => { if (window.World && World.requestSensors) World.requestSensors(); startMusic(); buzz(30); go("g1"); startCatch(); });
 
 function breakLock(n) {
-  const s = $("locks").children[n]; s.textContent = "🔓"; s.classList.add("open");
+  const s = $("locks").children[n]; s.textContent = "🔓"; s.classList.add("open"); sfx("magic", .5); buzz([30, 40, 60]);
   confettiBurst(innerWidth / 2, 80); chime(880); setTimeout(() => chime(1320), 140);
   if (!santa.classList.contains("hide")) santaJig();
 }
@@ -827,7 +878,64 @@ function rumble(sec = 1.3) {
   o.type = "sawtooth"; o.frequency.value = 55; l.frequency.value = 14; lg.gain.value = .04; l.connect(lg).connect(g.gain);
   g.gain.value = .05; o.connect(g).connect(a.destination); o.start(); l.start(); o.stop(a.currentTime + sec); l.stop(a.currentTime + sec);
 }
+let shakeCb = null, lastAcc = null, lastShake = 0;
+addEventListener("devicemotion", e => {
+  const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+  if (lastAcc && shakeCb) {
+    const d = Math.abs(a.x - lastAcc.x) + Math.abs(a.y - lastAcc.y) + Math.abs(a.z - lastAcc.z), now = Date.now();
+    if (d > 24 && now - lastShake > 380) { lastShake = now; shakeCb(); }
+  }
+  lastAcc = { x: a.x, y: a.y, z: a.z };
+});
+const touchFirst = matchMedia("(hover: none)").matches;
+function flyItems() {
+  ["🎬", "🛍️", "🍫"].forEach((e, i) => {
+    const s = el("div", "flyitem", e); s.style.left = innerWidth / 2 - 27 + "px"; s.style.top = innerHeight * .5 + "px"; document.body.append(s);
+    gsap.to(s, { x: (i - 1) * innerWidth * .28, y: -innerHeight * .26, rotation: (i - 1) * 25, duration: 1.1, ease: "power2.out", delay: .1 + i * .12 });
+    gsap.to(s, { opacity: 0, scale: 1.4, duration: .5, delay: 2.4, onComplete: () => s.remove() });
+  });
+}
 async function openGift() {
+  if (!(window.World && World.ready)) return openGift2D();
+  const ui = $("shakeUI"), pips = ui.querySelectorAll(".pips i");
+  $("toHub").classList.add("hidden"); $("giftTitle").textContent = "All 3 locks are open!";
+  pips.forEach(p => p.classList.remove("on"));
+  World.gift.show(); sfx("magic", .45);
+  santa.style.transitionDuration = "0s"; santa.style.left = -sw() - 20 + "px"; santa.classList.remove("nosack");
+  await wait(500);
+  await runTo(.2, "Let me open it for you… 🎅");
+  await wait(900);
+  pose("lift"); talk("Hnnnngh! 😤"); World.gift.wobble(.5); sfx("pop", .4, .7); buzz(60); await wait(1300);
+  pose("wave"); talk(touchFirst ? "It's stuck! SHAKE your phone to help! 📳" : "It's stuck! Click the gift 3 times! 👆");
+  $("shakeLbl").textContent = touchFirst ? "Shake your phone! (or tap the gift)" : "Click the gift!";
+  ui.classList.remove("hidden"); $("tapGift").classList.remove("hidden");
+  let n = 0;
+  await new Promise(done => {
+    const hit = () => {
+      if (n >= 3) return;
+      n++; pips[n - 1].classList.add("on"); buzz([40, 30, 40]); sfx("bells", .55); World.gift.wobble(.6 + n * .35); santaJig();
+      talk(["YES! Again! 💪", "One more!! 😱", ""][n - 1]);
+      if (n >= 3) { shakeCb = null; $("tapGift").onclick = null; done(); }
+    };
+    shakeCb = hit; $("tapGift").onclick = hit;
+  });
+  ui.classList.add("hidden"); $("tapGift").classList.add("hidden");
+  talk("Uh oh… it's gonna BLOW! 😱"); World.gift.rumble(); rumble(1.3); buzz([60, 40, 60, 40, 60, 40, 60]);
+  await wait(1300);
+  World.gift.open(); boom(); buzz([150, 60, 300]);
+  comic(innerWidth / 2, innerHeight * .3, "KA-BOOM!");
+  confettiBurst(innerWidth / 2, innerHeight * .45, 240); flyItems();
+  [0, 300, 600].forEach((t, i) => setTimeout(() => firework(innerWidth * [.22, .5, .78][i], innerHeight * (.15 + Math.random() * .1)), t));
+  talk("WHOA! 💫");
+  gsap.to(sSvg(), { rotation: -75, x: -28, y: 26, duration: .35, ease: "power2.out" });
+  await wait(2100);
+  gsap.to(sSvg(), { rotation: 0, x: 0, y: 0, duration: .6, ease: "back.out(2)", onComplete: () => gsap.set(sSvg(), { clearProps: "transform" }) });
+  await wait(500); santaJig(); sfx("win", .5); talk("Ta-da! I totally meant to do that 😎");
+  $("giftTitle").textContent = "Ta-da! 🎉";
+  state.opened = true; save();
+  $("toHub").classList.remove("hidden"); $("toHub").classList.add("pop-in");
+}
+async function openGift2D() {
   const g = $("biggift"), lid = g.querySelector(".lid"); g.className = "biggift"; $("toHub").classList.add("hidden");
   gsap.set([g, lid], { clearProps: "transform,opacity" });
   $("giftTitle").textContent = "All 3 locks are open!";
@@ -977,9 +1085,9 @@ function scratch(card) {
       if (done) return;
       const d = x.getImageData(0, 0, cv.width, cv.height).data; let c = 0;
       for (let i = 3; i < d.length; i += 64) if (d[i] === 0) c++;
-      if (c / (d.length / 64) > .42) { done = true; cv.style.opacity = 0; cv.style.pointerEvents = "none"; const b = card.getBoundingClientRect(); confettiBurst(b.left + b.width / 2, b.top + b.height / 2); chime(988); setTimeout(() => chime(1319), 150); }
+      if (c / (d.length / 64) > .42) { done = true; cv.style.opacity = 0; cv.style.pointerEvents = "none"; const b = card.getBoundingClientRect(); confettiBurst(b.left + b.width / 2, b.top + b.height / 2); sfx("magic", .6); buzz([30, 30, 90]); }
     };
-    const rub = e => { if (!down) return; const [px, py] = pos(e); x.beginPath(); x.arc(px, py, 24 * dpr, 0, 6.3); x.fill(); if (++n % 10 === 0) check(); };
+    const rub = e => { if (!down) return; const [px, py] = pos(e); x.beginPath(); x.arc(px, py, 24 * dpr, 0, 6.3); x.fill(); if (++n % 10 === 0) { check(); buzz(6); } };
     cv.onpointerdown = e => { down = true; cv.setPointerCapture(e.pointerId); rub(e); };
     cv.onpointermove = rub;
     cv.onpointerup = cv.onpointercancel = () => { down = false; check(); };
@@ -1256,6 +1364,7 @@ async function moonJourney(here) {
   gsap.set(img, { clearProps: "transform" });
   gsap.set(sh, { width: rw * .8, x: -rw, y: ground - 10, xPercent: -50, opacity: .9, scale: 1 });
   talk("Ho ho ho! Time to fly home… to the MOON! 🌙"); await wait(2200); if (!here()) return false;
+  sfx("bells", .6);
   // the sleigh glides in over the snow and stops beside Santa
   const stopX = Math.max(rw * .5 + 4, sr.left - rw * .28);
   const glide = { onUpdate: () => { const r = ride.getBoundingClientRect(); gsap.set(sh, { x: r.left + r.width / 2 }); dust(r.left + r.width * .12, r.bottom - 8, ["#ffffff", "#dfe9ff"], 2); } };
@@ -1273,7 +1382,7 @@ async function moonJourney(here) {
   const m = moon.getBoundingClientRect(), mx = m.left + m.width / 2, my = m.top + m.height / 2;
   const tl = gsap.timeline();
   tl.to(ride, { x: W * .62, duration: 1.1, ease: "power2.in", ...glide })
-    .call(() => { comic(W * .62, ground - rw * .55, "WHEEE!"); chime(880); setTimeout(() => chime(1175), 120); }, null, 1.05)
+    .call(() => { comic(W * .62, ground - rw * .55, "WHEEE!"); sfx("whoosh", .5); sfx("bells", .5); buzz([40, 30, 80]); }, null, 1.05)
     .to(sh, { opacity: 0, scale: .3, duration: .6 }, 1.1)
     .to(ride, { motionPath: { path: [{ x: W * .82, y: ground - 90 }, { x: W * .6, y: Hh * .42 }, { x: mx, y: my + m.height * .2 }], curviness: 1.35 },
                 duration: 3.6, ease: "power1.inOut",
@@ -1303,7 +1412,7 @@ function showFinal() {
     if (!ok) { gsap.set(panel, { opacity: 1, y: 0 }); return; }
     gsap.to(panel, { opacity: 1, y: 0, duration: .9, ease: "back.out(1.6)" });
     await wait(1000); if (!here()) return;
-    n.classList.add("show"); chime(1047); setTimeout(() => chime(1319), 160);
+    n.classList.add("show"); sfx("win", .6); buzz([60, 40, 120]);
     confettiBurst(innerWidth / 2, n.getBoundingClientRect().top + 20, 220);
     for (let i = 0; i < 6; i++) setTimeout(() => here() && firework(innerWidth * (.15 + Math.random() * .7), innerHeight * (.12 + Math.random() * .25)), 500 + i * 600);
   }, 1800);
@@ -1337,7 +1446,7 @@ function heroSize() {
 }
 function quote(who, text, t = 2.2) { H.quote = { who, text, t }; }
 function thunder() {
-  H.flash = .45; bang();
+  H.flash = .45; boom(.35); buzz(40);
   const x = H.W * (.15 + Math.random() * .7), pts = [[x, 0]]; let y = 0, px = x;
   while (y < H.ground * .7) { y += 30 + Math.random() * 30; px += (Math.random() - .5) * 60; pts.push([px, y]); }
   H.bolt = { pts, t: .22 };
@@ -1355,9 +1464,9 @@ function heroOpen() {
   setTimeout(() => quote("santa", "Not on my watch! 🦸 Help me, partner!", 2.6), 4400);
   setTimeout(() => { if (H.phase === "intro") $("heroHow").classList.remove("hidden"); }, 6600);
 }
-$("heroNext").addEventListener("click", () => { go("gift"); openGift(); });
+$("heroNext").addEventListener("click", () => { setTrack("bgm"); go("gift"); openGift(); });
 $("heroGo").addEventListener("click", () => {
-  startMusic(); $("heroHow").classList.add("hidden");
+  startMusic(); setTrack("epic"); buzz(30); $("heroHow").classList.add("hidden");
   H.run = true; H.phase = "wave"; H.spawn = .5; H.boss = null;
   banner("Wave 1: Ice meteors! ☄️");
 });
@@ -1372,18 +1481,9 @@ function boomAt(x, y, col, n = 26, power = 260) {
 function word(x, y, text, col) { H.words.push({ x, y, text, t: .9, col: col || pick(["#ffd23f", "#ff4d6d", "#4dff9a", "#9bf6ff"]) }); }
 function zap(x, y) {
   H.beams.push({ x, y, life: .18 }); H.kick = .12;
-  const a = audio(); if (!a) return;
-  const o = a.createOscillator(), g = a.createGain(); o.type = "sawtooth";
-  o.frequency.setValueAtTime(1200, a.currentTime); o.frequency.exponentialRampToValueAtTime(180, a.currentTime + .16);
-  g.gain.setValueAtTime(.06, a.currentTime); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + .18);
-  o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + .2);
+  sfx("laser", .22, .85 + Math.random() * .35); buzz(12);
 }
-function bang() {
-  const a = audio(); if (!a) return;
-  const len = a.sampleRate * .3, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
-  const src = a.createBufferSource(), g = a.createGain(); src.buffer = buf; g.gain.value = .12; src.connect(g).connect(a.destination); src.start();
-}
+function bang() { sfx("pop", .4, .75 + Math.random() * .5); buzz(20); }
 function combo(x, y) {
   H.combo = H.comboT > 0 ? H.combo + 1 : 1; H.comboT = 1.3;
   word(x, y - 20, H.combo >= 3 ? "COMBO x" + H.combo + "!" : pick(POW));
@@ -1434,7 +1534,7 @@ function startBoss() {
 async function heroWin() {
   const b = H.boss; H.run = false; H.phase = "won"; H.bombs = []; H.men = []; H.met = []; H.cookies = [];
   quote("boss", "NOOOO! My beautiful gloom!! 😭", 2);
-  for (let i = 0; i < 6; i++) { boomAt(b.x + (Math.random() - .5) * 160 * b.scale, b.y + (Math.random() - .5) * 90 * b.scale, ["#ffd23f", "#ff4d6d", "#fff", "#9bf6ff"], 40, 320); bang(); H.shake = .4; H.flash = .3; b.scale = Math.max(.5, b.scale - .09); await wait(260); }
+  for (let i = 0; i < 6; i++) { boomAt(b.x + (Math.random() - .5) * 160 * b.scale, b.y + (Math.random() - .5) * 90 * b.scale, ["#ffd23f", "#ff4d6d", "#fff", "#9bf6ff"], 40, 320); boom(); buzz([80, 40, 120]); H.shake = .4; H.flash = .3; b.scale = Math.max(.5, b.scale - .09); await wait(260); }
   b.sorry = true; b.mad = false; b.hit = 0;
   quote("boss", "…sorry, Santa. Can I have a cookie? 🥺", 3.4);
   banner("Christmas is saved! 🎄");
@@ -1596,27 +1696,46 @@ function heroLoop(now) {
   requestAnimationFrame(heroLoop);
 }
 
-/* ================= SOUND (synthesised, Jingle Bells is public domain) ================= */
-let ac = null, musicOn = false, musicTimer = null;
-function audio() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === "suspended") ac.resume(); return ac; }
+/* ================= SOUND: real music + effects (Pixabay, free licence) and vibration ================= */
+let ac = null, musicOn = false, track = "bgm";
+const SFX_NAMES = ["bells", "whoosh", "magic", "boom", "laser", "pop", "win"], buffers = {};
+function audio() {
+  if (!ac) {
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+    SFX_NAMES.forEach(n => fetch("audio/" + n + ".mp3").then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(buf => { buffers[n] = buf; }).catch(() => {}));
+  }
+  if (ac.state === "suspended") ac.resume();
+  return ac;
+}
+function sfx(name, vol = .5, rate = 1) {
+  if (!musicOn || !ac || !buffers[name]) return;
+  const src = ac.createBufferSource(), g = ac.createGain();
+  src.buffer = buffers[name]; src.playbackRate.value = rate; g.gain.value = vol;
+  src.connect(g).connect(ac.destination); src.start();
+}
+function boom(vol = .55) { sfx("boom", vol, .9 + Math.random() * .2); }
+function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* not supported */ } }
 function tone(f, t, d, v = .1, type = "sine") {
   const a = audio(); if (!a) return;
   const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d);
   o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .05);
 }
-function chime(f) { if (!ac) return; tone(f, ac.currentTime, .45, .07, "triangle"); tone(f * 2, ac.currentTime, .25, .025); }
-const N = { C: 523.25, D: 587.33, E: 659.25, F: 698.46, G: 783.99 };
-const SONG = "E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2 E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4".split(" ");
-function playSong() {
-  const a = audio(); if (!a) return;
-  let t = a.currentTime + .1; const beat = .25;
-  SONG.forEach(s => { const m = s.match(/^([A-G])([\d.]+)$/), d = parseFloat(m[2]) * beat; tone(N[m[1]], t, d * .95, .06, "triangle"); tone(N[m[1]] / 2, t, d * .9, .025); t += d; });
-  musicTimer = setTimeout(() => { if (musicOn) playSong(); }, (t - a.currentTime + 1.5) * 1000);
+function chime(f) { sfx("pop", .22, Math.min(2, Math.max(.6, f / 700))); buzz(8); }
+function setTrack(name) {
+  track = name;
+  const a = $("bgm"), b = $("bgmEpic"), on = name === "epic" ? b : a, off = name === "epic" ? a : b;
+  gsap.to(off, { volume: 0, duration: .8, onComplete: () => off.pause() });
+  if (musicOn) { on.volume = 0; on.play().catch(() => {}); gsap.to(on, { volume: name === "epic" ? .5 : .45, duration: 1 }); }
 }
-function startMusic() { audio(); if (!musicOn) { musicOn = true; $("music").classList.add("on"); playSong(); } }
+function startMusic() {
+  audio();
+  if (musicOn) return;
+  musicOn = true; $("music").classList.add("on");
+  const m = track === "epic" ? $("bgmEpic") : $("bgm"); m.volume = 0; m.play().catch(() => {}); gsap.to(m, { volume: .45, duration: 1.5 });
+}
 $("music").addEventListener("click", () => {
-  if (musicOn) { musicOn = false; clearTimeout(musicTimer); $("music").classList.remove("on"); if (ac) { ac.close(); ac = null; } }
+  if (musicOn) { musicOn = false; $("music").classList.remove("on"); $("bgm").pause(); $("bgmEpic").pause(); }
   else startMusic();
 });
 
@@ -1660,7 +1779,7 @@ function drawConf() {
     sparks.push({ x: r.x, y: r.y + 6, vx: (Math.random() - .5) * .6, vy: 1, life: 18, max: 18, c: "#ffb703", s: 1.6 });
     if (Math.abs(r.y - r.ty) < 6) {
       for (let i = 0; i < 80; i++) { const a = Math.random() * 6.3, v = 1.5 + Math.random() * 5; sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 60 + Math.random() * 30, max: 90, c: r.c[i % 2], s: 2.4 }); }
-      if (typeof bang === "function") bang();
+      boom(.3);
       return false;
     }
     return true;
