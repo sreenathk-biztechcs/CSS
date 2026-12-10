@@ -334,6 +334,42 @@ body.has3d .biggift { display: none; }
 #tapGift { position: fixed; left: 50%; top: 44%; width: 70vw; max-width: 360px; height: 34vh; transform: translate(-50%, -50%); z-index: 11; background: transparent; border: 0; cursor: pointer; }
 .flyitem { position: fixed; z-index: 40; font-size: 54px; pointer-events: none; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
 
+/* ================= v8: Mrs. Claus (HR), back pill, hub guide, flight HUD ================= */
+#mrs { position: fixed; right: 3vw; bottom: calc(var(--safe-b) + 1.2vh); height: calc(var(--sh) * 1.28); z-index: 31; pointer-events: none; }
+#mrs.hide { visibility: hidden; }
+#mrs img { display: block; height: 100%; width: auto; filter: drop-shadow(0 10px 10px rgba(0,0,0,.35)); transform-origin: 50% 100%; animation: mrsBob 1.3s ease-in-out infinite; }
+@keyframes mrsBob { 0%, 100% { translate: 0 0; rotate: -2deg; } 50% { translate: 0 -6px; rotate: 2deg; } }
+#mrsSay { position: absolute; bottom: calc(100% + 6px); right: 0; width: max-content; max-width: min(250px, 64vw); background: #fff; color: var(--ink); border-radius: 18px;
+          padding: 9px 14px; font-size: 15px; font-weight: 600; line-height: 1.35; box-shadow: 0 6px 18px rgba(0,0,0,.3); text-align: center; transition: opacity .25s, transform .25s; }
+#mrsSay::after { content: ""; position: absolute; top: 100%; right: 28px; border: 9px solid transparent; border-top-color: #fff; }
+#mrsSay::before { content: "📋 Mrs. Claus · HR"; display: block; font-size: 11px; font-weight: 800; letter-spacing: .06em; color: #d62839; margin-bottom: 2px; }
+#mrsSay.empty { opacity: 0; transform: scale(.6); }
+.stamp { position: fixed; left: 50%; top: 40%; z-index: 75; pointer-events: none; padding: 8px 18px; border: 5px solid #d62839; border-radius: 12px; color: #d62839;
+         background: rgba(255,255,255,.92); font: 900 clamp(26px, 8vw, 40px)/1 Poppins, sans-serif; letter-spacing: .08em; box-shadow: 0 10px 30px rgba(0,0,0,.35); white-space: nowrap; }
+.stamp small { display: block; font-size: 12px; letter-spacing: .2em; margin-top: 4px; text-align: center; }
+#backPill { position: fixed; left: 50%; bottom: calc(var(--safe-b) + 14px); transform: translateX(-50%); z-index: 50; display: none; align-items: center; gap: 8px;
+            padding: 12px 20px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); background: rgba(12,8,40,.72); color: #fff;
+            font: 700 15px Poppins, sans-serif; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 8px 24px rgba(0,0,0,.45); cursor: pointer; white-space: nowrap; }
+#backPill.show { display: inline-flex; }
+#backPill.pulse { animation: pillPulse 1s ease-in-out infinite; background: linear-gradient(135deg, #ff5d73, #d62839); }
+@keyframes pillPulse { 0%, 100% { box-shadow: 0 8px 24px rgba(0,0,0,.45), 0 0 0 0 rgba(255,93,115,.7); } 50% { box-shadow: 0 8px 24px rgba(0,0,0,.45), 0 0 0 12px rgba(255,93,115,0); } }
+.full .dots { bottom: calc(var(--safe-b) + 80px); } .full .swipehint { bottom: auto; top: calc(var(--safe-t) + 96px); font-size: 12px; opacity: .75; }
+.slide { padding-bottom: calc(var(--safe-b) + 120px); }
+.vscreen { padding-bottom: calc(var(--safe-b) + 90px) !important; }
+.progress { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; font-weight: 700; color: #7cf5c8; }
+.progress i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #7cf5c8; }
+.progress i.on { background: #7cf5c8; box-shadow: 0 0 10px #7cf5c8; }
+.tile .badge { position: absolute; top: 12px; right: 14px; z-index: 3; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #ff4d6d; color: #fff; }
+.tile.opened .badge { background: #1f9d55; }
+.tile.opened .tick { display: none; }
+#toFinal.ready { animation: pillPulse 1s ease-in-out infinite; }
+.fhud { position: absolute; z-index: 6; top: calc(var(--safe-t) + 40px); left: 12px; right: 58px; display: flex; justify-content: space-between; align-items: center; gap: 10px; color: #fff;
+        font: 800 16px Poppins, sans-serif; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+.fhud .pill { padding: 6px 12px; border-radius: 999px; background: rgba(12,8,40,.55); border: 1px solid rgba(255,255,255,.25); backdrop-filter: blur(8px); }
+.fhud .spd { color: #7cf5c8; font-variant-numeric: tabular-nums; }
+.fhint { position: absolute; z-index: 6; left: 0; right: 0; bottom: calc(var(--safe-b) + 30px); text-align: center; color: #fff; font: 700 15px Poppins, sans-serif; text-shadow: 0 2px 10px rgba(0,0,0,.7); }
+.mini-mrs { height: 120px; display: block; margin: 0 auto 6px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.4)); }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
@@ -341,6 +377,7 @@ body.has3d .biggift { display: none; }
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 <script type="module" src="js/world.js"></script>
+<script type="module" src="js/flight.js"></script>
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -360,6 +397,8 @@ body.has3d .biggift { display: none; }
 </svg>
 <canvas id="snow"></canvas>
 <div class="lights" id="lights"></div>
+<div id="mrs" class="hide"><div id="mrsSay" class="empty"></div><img src="img/mrsclaus.png" alt="" draggable="false"></div>
+<button id="backPill" data-go="hub">🎁 My surprises <span id="backCount"></span></button>
 <button class="music" id="music" aria-label="Music on or off">🔔</button>
 <div id="locks"><span>🔒</span><span>🔒</span><span>🔒</span></div>
 
@@ -379,26 +418,32 @@ body.has3d .biggift { display: none; }
   </div>
 </section>
 
-<!-- ===================== GAME 1: catch gifts ===================== -->
-<section class="screen with-locks" id="g1">
-  <div class="panel">
-    <div class="kick">Game 1 of 3</div>
-    <h2 class="xmas">Catch the gifts!</h2>
-    <div class="how" id="g1how">
-      <div class="demo"><span class="d-gift">🎁</span><span class="d-santa">🎅</span><span class="d-hand">👆</span></div>
+<!-- ===================== GAME 1: Hyper-Sleigh 2100 ===================== -->
+<section class="screen full" id="g1">
+  <div class="fhud hidden" id="fhud"><span class="pill">🎁 <span id="fGifts">0</span> / 8</span><span class="pill spd">⚡ <span id="fSpeed">0</span> km/h</span></div>
+  <div class="banner" id="fBanner"></div>
+  <div class="fhint hidden" id="fHint"></div>
+  <div class="overlay" id="g1how">
+    <div class="panel">
+      <div class="kick">Game 1 of 3 · Year 2100</div>
+      <h2 class="xmas">Hyper-Sleigh 2100!</h2>
+      <p>Santa's new jet sleigh needs a pilot. Fly it through the neon tunnel!</p>
       <ol class="steps">
-        <li>Gifts 🎁 fall from the sky.</li>
-        <li><b>Slide your finger</b> ⬅️ ➡️ and Santa runs to it.</li>
-        <li>Catch <b>5 gifts</b> with Santa to win!</li>
+        <li><b>Tilt your phone</b> to steer (or drag your finger / move the mouse).</li>
+        <li>Collect <b>8 glowing gifts</b> 🎁.</li>
+        <li>Dodge the ice 🧊 and fly through <b>gold rings</b> for a BOOST 🚀.</li>
       </ol>
-      <button class="btn" id="g1go">I'm ready! ▶</button>
+      <button class="btn" id="g1go">Launch! 🚀</button>
     </div>
-    <div class="hidden" id="g1play">
-      <p>Slide your finger ⬅️ ➡️ anywhere. Catch the 🎁!</p>
-      <div class="hud" id="g1hud">0 / 5 🎁</div>
-      <div class="bar"><i id="g1bar"></i></div>
+  </div>
+  <div class="overlay hidden" id="g1win">
+    <div class="panel">
+      <img class="mini-mrs" src="img/mrsclaus.png" alt="">
+      <div class="kick">Mrs. Claus · HR</div>
+      <h2 class="xmas">Lock 1: APPROVED!</h2>
+      <p>Pilot licence granted ✅ 8 gifts delivered at hyper-speed. Two more locks to go!</p>
+      <button class="btn gold" id="g1next">Next game ›</button>
     </div>
-    <button class="btn hidden" id="g1next">Next game ›</button>
   </div>
 </section>
 
@@ -434,24 +479,25 @@ body.has3d .biggift { display: none; }
 <section class="screen" id="hub">
   <div class="panel" style="padding:20px 18px 16px">
     <h2 class="xmas">3 surprises for you!</h2>
-    <p>Open all three to unlock Santa's last secret.</p>
+    <p id="hubHint">Open all three to unlock Santa's last secret.</p>
+    <div class="progress" id="hubProg"><i></i><i></i><i></i><span id="hubCount">0 of 3 opened</span></div>
+    <button class="btn gold" id="toFinal" disabled>🔒 Santa's last secret</button>
   </div>
   <div class="tiles">
-    <button class="tile movie" id="t-movie" data-go="movie">
+    <button class="tile movie" id="t-movie" data-go="movie"><span class="badge">NEW</span>
       <div class="posters"><img src="img/mv_king.jpg" alt=""><img src="img/ev_rahman.jpg" alt=""><img src="img/mv_avengers.jpg" alt=""></div>
       <span class="amt">₹1,000</span><span class="tick">✅</span>
       <span class="t">Movie, Show or New Year Party</span><span class="s">Pick one on BookMyShow</span>
     </button>
-    <button class="tile shop" id="t-shop" data-go="shop">
+    <button class="tile shop" id="t-shop" data-go="shop"><span class="badge">NEW</span>
       <span class="art">🛍️</span><span class="amt">₹500</span><span class="tick">✅</span>
       <span class="t">Shopping Spree</span><span class="s">Treat yourself on Amazon</span>
     </button>
-    <button class="tile choc" id="t-choc" data-go="choc">
+    <button class="tile choc" id="t-choc" data-go="choc"><span class="badge">NEW</span>
       <span class="art">🍫</span><span class="tick">✅</span>
       <span class="t">Rare Chocolates</span><span class="s">…and Coco's great journey</span>
     </button>
   </div>
-  <button class="btn gold" id="toFinal" disabled>🔒 Santa's last secret</button>
 </section>
 
 <!-- ===================== MOVIES / EVENTS (full screen) ===================== -->
@@ -559,6 +605,7 @@ body.has3d .biggift { display: none; }
       <div style="font-size:64px">🏅</div>
       <h2 class="xmas">Christmas is saved!</h2>
       <p>You beat the Gloom King and broke the last lock! 🔓🔓🔓<br>You're officially a <b>Hero of the North Pole</b>.</p>
+      <p style="margin-top:8px"><img src="img/mrsclaus.png" alt="" style="height:54px;vertical-align:middle"> <b>HR:</b> gift release APPROVED ✅</p>
       <button class="btn gold" id="heroNext">Open the gift! 🎁</button>
     </div>
   </div>
@@ -725,21 +772,24 @@ function snowPuff(x, y) { confettiBurst(x, y, 40, ["#ffffff", "#eaf1ff", "#cfe3f
 
 /* ================= NAVIGATION ================= */
 const SANTA_SPOT = {   // where Santa stands and what he says on each screen
-  hub:   [.8, "Open all three! 😄"],
-  final: [.5, "Ho Ho Ho! Merry Christmas! 🎄"]
+  final: [.3, ""]
 };
 let curScreen = "intro";
 function go(id) {
   if (id !== curScreen && !reduce) gsap.fromTo("#wipe", { x: 0, xPercent: 0, visibility: "visible" }, { xPercent: 125, duration: .6, ease: "power3.in", overwrite: true, onComplete: () => gsap.set("#wipe", { visibility: "hidden" }) });
   if (id !== curScreen) sfx("whoosh", .22);
   curScreen = id; window.__screen = id;
-  $("moon").style.display = ["intro", "g1", "g2", "gift", "hub", "final"].includes(id) ? "" : "none";
+  $("moon").style.display = ["intro", "g2", "gift", "final"].includes(id) ? "" : "none";
   if (window.World && World.ready) World.goto(id);
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   $(id).classList.add("active");
   $(id).scrollTop = 0;
-  $("locks").classList.toggle("show", ["g1", "g2", "g3", "gift"].includes(id));
-  if (["movie", "shop", "choc", "movieGift", "shopGift", "hero"].includes(id)) hideSanta();
+  $("locks").classList.toggle("show", ["g2", "gift"].includes(id));
+  mrsOut(true);
+  const backOn = ["movie", "shop", "choc", "movieGift", "shopGift"].includes(id);
+  $("backPill").classList.toggle("show", backOn); $("backPill").classList.remove("pulse");
+  if (backOn) $("backCount").textContent = "(" + ["movie", "shop", "choc"].filter(k => state[k]).length + "/3)";
+  if (["movie", "shop", "choc", "movieGift", "shopGift", "hero", "g1", "hub"].includes(id)) hideSanta();
   else if (SANTA_SPOT[id]) runTo(...SANTA_SPOT[id]);
   if (id === "hub") refreshHub();
   if (id === "final") showFinal();
@@ -747,6 +797,27 @@ function go(id) {
   if (id === "shop") requestAnimationFrame(() => markCurrent($("shopDeck"), $("shopDots")));
 }
 document.addEventListener("click", e => { const t = e.target.closest("[data-go]"); if (t) { chime(700); go(t.dataset.go); } });
+
+/* ================= MRS. CLAUS, HEAD OF HR ================= */
+const mrs = $("mrs"), mrsSay = $("mrsSay");
+function mrsTalk(t) { if (!t) { mrsSay.classList.add("empty"); return; } mrsSay.textContent = t; mrsSay.classList.remove("empty"); }
+async function mrsIn(line, ms) {
+  mrs.classList.remove("hide"); gsap.killTweensOf(mrs);
+  gsap.fromTo(mrs, { y: 260 }, { y: 0, duration: .65, ease: "back.out(1.6)" });
+  sfx("pop", .35, 1.3); mrsTalk(""); await wait(350); mrsTalk(line);
+  if (ms) { await wait(ms); mrsOut(); }
+}
+function mrsOut(now) {
+  mrsTalk(""); gsap.killTweensOf(mrs);
+  if (now) { gsap.set(mrs, { y: 260 }); mrs.classList.add("hide"); return; }
+  gsap.to(mrs, { y: 260, duration: .45, ease: "power2.in", onComplete: () => mrs.classList.add("hide") });
+}
+function approve(text = "APPROVED ✅", sub = "MRS. CLAUS · HR") {
+  const s = el("div", "stamp"); s.textContent = text; s.append(el("small", null, sub)); document.body.append(s);
+  gsap.set(s, { xPercent: -50, yPercent: -50 });
+  gsap.fromTo(s, { scale: 3, opacity: 0, rotation: -28 }, { scale: 1, opacity: 1, rotation: -10, duration: .35, ease: "power3.in", onComplete: () => { buzz(60); sfx("pop", .5, .6); } });
+  gsap.to(s, { opacity: 0, scale: 1.1, duration: .4, delay: 1.7, onComplete: () => s.remove() });
+}
 
 /* ================= INTRO ================= */
 async function intro() {
@@ -759,14 +830,18 @@ async function intro() {
   gsap.timeline({ onComplete: () => gsap.set(sSvg(), { clearProps: "transform" }) })
     .to(sSvg(), { rotation: -22, x: 18, duration: .16 }).to(sSvg(), { rotation: 18, x: -8, duration: .2 })
     .to(sSvg(), { rotation: -10, x: 4, duration: .16 }).to(sSvg(), { rotation: 0, x: 0, duration: .7, ease: "elastic.out(1, .35)" });
-  await wait(1300);
-  talk("Slippery North Pole ice! 😅"); pose("wave"); await wait(1400);
+  const stay = () => curScreen === "intro";   // stop if she has already moved on
+  await wait(1300); if (!stay()) return;
+  talk("Slippery North Pole ice! 😅"); pose("wave"); await wait(1400); if (!stay()) return;
   await runTo(.5, "Ho Ho Ho! 🎅 I have a gift for you!");
-  await wait(1900);
-  talk("But my elves locked it with 3 magic locks… 🔒 Help me open them?");
+  await wait(1900); if (!stay()) return;
+  talk("");
+  await mrsIn("Hi! I'm Mrs. Claus, Head of HR 📋 HR rule: the gift opens only after 3 wins!");
+  await wait(3000); if (!stay()) return; mrsTalk("");
+  talk("3 games = 3 locks 🔒 Help me win them?");
   $("start").classList.remove("hidden"); $("start").classList.add("pop-in");
 }
-$("start").addEventListener("click", () => { if (window.World && World.requestSensors) World.requestSensors(); startMusic(); buzz(30); go("g1"); startCatch(); });
+$("start").addEventListener("click", () => { if (window.World && World.requestSensors) World.requestSensors(); startMusic(); buzz(30); go("g1"); startFlight(); });
 
 function breakLock(n) {
   const s = $("locks").children[n]; s.textContent = "🔓"; s.classList.add("open"); sfx("magic", .5); buzz([30, 40, 60]);
@@ -774,70 +849,33 @@ function breakLock(n) {
   if (!santa.classList.contains("hide")) santaJig();
 }
 
-/* ================= GAME 1: catch the gifts ================= */
-const G1 = { need: 5, got: 0, gifts: [], run: false, x: 0, target: 0, last: 0, spawn: 0 };
-let dragHint = null;
-function startCatch() {
-  G1.got = 0; G1.gifts.forEach(g => g.el.remove()); G1.gifts = [];
-  $("g1hud").textContent = "0 / 5 🎁"; $("g1bar").style.width = "0"; $("g1next").classList.add("hidden");
-  $("g1how").classList.remove("hidden"); $("g1play").classList.add("hidden");
-  runTo(.5, "Tap I'm ready when you are! 😊");
+/* ================= GAME 1: Hyper-Sleigh 2100 (js/flight.js) ================= */
+let lastSpd = 0;
+function fBanner(t) { const b = $("fBanner"); b.textContent = t; b.classList.remove("show"); void b.offsetWidth; b.classList.add("show"); }
+function startFlight() {
+  $("g1how").classList.remove("hidden"); $("g1win").classList.add("hidden"); $("fhud").classList.add("hidden"); $("fHint").classList.add("hidden");
+  $("fGifts").textContent = "0"; $("fSpeed").textContent = "0";
 }
-$("g1go").addEventListener("click", async () => {
-  $("g1how").classList.add("hidden"); $("g1play").classList.remove("hidden");
-  await runTo(.5, "Slide your finger left & right, I'll follow! 👆");
-  santa.style.transitionDuration = "0s";
-  dragHint = el("div", "draghint"); dragHint.innerHTML = "<b>⬅️ 👆 ➡️</b> slide your finger";
-  document.body.append(dragHint);
-  G1.x = G1.target = parseFloat(santa.style.left) || 0; G1.run = true; G1.last = performance.now(); G1.spawn = 500; G1.moved = false;
-  requestAnimationFrame(catchLoop);
-});
-function aim(e) {
-  if (!G1.run || e.target.closest(".btn")) return;
-  G1.target = Math.max(0, Math.min(innerWidth - sw(), e.clientX - sw() / 2));
-  if (!G1.moved && Math.abs(G1.target - G1.x) > 20) { G1.moved = true; setTimeout(() => { if (dragHint) { dragHint.remove(); dragHint = null; } }, 1500); }
-}
-$("g1").addEventListener("pointerdown", aim); $("g1").addEventListener("pointermove", aim);
-addEventListener("keydown", e => { if (!G1.run) return; if (e.key === "ArrowLeft") G1.target = Math.max(0, G1.target - 60); if (e.key === "ArrowRight") G1.target = Math.min(innerWidth - sw(), G1.target + 60); });
-function catchLoop(now) {
-  if (!G1.run) return;
-  const dt = Math.min(.05, (now - G1.last) / 1000); G1.last = now;
-  const dx = G1.target - G1.x, step = 560 * dt;
-  if (Math.abs(dx) > 2) { G1.x += Math.sign(dx) * Math.min(step, Math.abs(dx)); santa.classList.add("run"); santa.classList.toggle("toL", dx < 0); santa.classList.toggle("toR", dx > 0); santa.classList.remove("wave"); }
-  else santa.classList.remove("run", "toL", "toR");
-  santa.style.left = G1.x + "px";
-  G1.spawn -= dt * 1000;
-  if (G1.spawn <= 0 && G1.gifts.length < 3) {
-    const gx = G1.gifts.length === 0 && G1.got === 0 ? G1.x + sw() / 2 - 22 : 20 + Math.random() * (innerWidth - 84);
-    const top = document.querySelector("#g1 .panel").getBoundingClientRect().bottom + 4;
-    const g = { el: el("div", "falling", ["🎁", "🎁", "🍬", "⭐", "🎁"][Math.floor(Math.random() * 5)]), x: gx, y: Math.max(innerHeight * .25, top) };
-    document.body.append(g.el); G1.gifts.push(g); G1.spawn = 1050;
-  }
-  const r = santa.getBoundingClientRect();
-  G1.gifts = G1.gifts.filter(g => {
-    g.y += 175 * dt;
-    const t = `translate(${g.x}px, ${g.y}px)`; g.el.style.transform = t;
-    const cx = g.x + 22, by = g.y + 44;
-    if (by > r.top + r.height * .12 && by < r.top + r.height * .75 && cx > r.left - 12 && cx < r.right + 12) {
-      g.el.style.setProperty("--t", t); g.el.classList.add("got"); setTimeout(() => g.el.remove(), 400);
-      G1.got++; chime(600 + G1.got * 90);
-      $("g1hud").textContent = G1.got + " / 5 🎁"; $("g1bar").style.width = (G1.got / G1.need * 100) + "%";
-      talk(["Nice catch! 🙌", "Two! You're good! 😄", "Three! Keep going!", "One more!! 🤩"][G1.got - 1] || "");
-      if (G1.got >= G1.need) finishCatch();
-      return false;
+$("g1go").addEventListener("click", () => {
+  $("g1how").classList.add("hidden");
+  if (!window.Flight) { breakLock(0); $("g1win").classList.remove("hidden"); return; }   // 3D not available: skip straight to the win
+  $("fhud").classList.remove("hidden");
+  const hint = $("fHint"); hint.textContent = touchFirst ? "📱 Tilt your phone to steer (or drag)" : "🖱️ Move your mouse to steer"; hint.classList.remove("hidden");
+  setTimeout(() => hint.classList.add("hidden"), 4000);
+  sfx("whoosh", .5); buzz(40); fBanner("3… 2… 1… GO! 🚀");
+  Flight.start({
+    onGift(n, need) { $("fGifts").textContent = n; sfx("magic", .45, 1 + n * .05); buzz(25); if (n === need - 1) fBanner("One more gift! 🎁"); else if (n === 4) fBanner("Halfway! 🔥"); },
+    onHit() { boom(.3); buzz([80, 40, 80]); fBanner("ICE HIT! 🧊"); },
+    onBoost() { sfx("whoosh", .55, 1.2); buzz(40); fBanner("BOOST! 🚀"); },
+    onSpeed(k) { if (Math.abs(k - lastSpd) > 40) { lastSpd = k; $("fSpeed").textContent = k.toLocaleString("en-IN"); } },
+    onWarpStart() { fBanner("HYPERSPACE! ✨"); sfx("whoosh", .6, .7); sfx("bells", .5); buzz([60, 40, 160]); },
+    onWin() {
+      Flight.stop(); $("fhud").classList.add("hidden");
+      breakLock(0); sfx("win", .55); approve("LOCK 1 ✅");
+      setTimeout(() => $("g1win").classList.remove("hidden"), 900);
     }
-    if (g.y > innerHeight) { g.el.remove(); return false; }
-    return true;
   });
-  if (G1.run) requestAnimationFrame(catchLoop);
-}
-function finishCatch() {
-  G1.run = false; G1.gifts.forEach(g => g.el.remove()); G1.gifts = [];
-  if (dragHint) { dragHint.remove(); dragHint = null; }
-  santa.classList.remove("run", "toL", "toR"); pose("wave"); santa.style.transitionDuration = "0s";
-  breakLock(0); talk("Yay! First lock open! 🔓");
-  $("g1next").classList.remove("hidden"); $("g1next").classList.add("pop-in");
-}
+});
 $("g1next").addEventListener("click", () => { go("g2"); startMemory(); });
 
 /* ================= GAME 2: memory ================= */
@@ -862,7 +900,7 @@ async function flip(c) {
   if (a.dataset.f === b.dataset.f) {
     a.classList.add("ok"); b.classList.add("ok"); pairs++; chime(990);
     talk(["A pair! 🎉", "Two pairs! Almost! 😃"][pairs - 1] || "");
-    if (pairs === 3) { breakLock(1); talk("Second lock open! 🔓 One more!"); $("g2next").classList.remove("hidden"); $("g2next").classList.add("pop-in"); }
+    if (pairs === 3) { breakLock(1); talk(""); approve("LOCK 2 ✅"); mrsIn("Memory test passed! Lock 2 APPROVED ✅ One more!"); $("g2next").classList.remove("hidden"); $("g2next").classList.add("pop-in"); }
     busy = false;
   } else {
     talk("Oops! Try again 😅"); await wait(750);
@@ -902,6 +940,8 @@ async function openGift() {
   pips.forEach(p => p.classList.remove("on"));
   World.gift.show(); sfx("magic", .45);
   santa.style.transitionDuration = "0s"; santa.style.left = -sw() - 20 + "px"; santa.classList.remove("nosack");
+  await mrsIn("HR check: 3 of 3 locks open ✅ Gift release…"); await wait(1400);
+  approve("APPROVED ✅"); mrsTalk("…APPROVED! Santa, you may open it 🎁"); await wait(2200); mrsOut();
   await wait(500);
   await runTo(.2, "Let me open it for you… 🎅");
   await wait(900);
@@ -971,12 +1011,22 @@ async function openGift2D() {
 $("toHub").addEventListener("click", () => go("hub"));
 
 /* ================= HUB ================= */
+const TILE_NAMES = { movie: "the Movie / Show card 🎬", shop: "the Shopping Spree 🛍️", choc: "the Rare Chocolates 🍫" };
 function refreshHub() {
-  ["movie", "shop", "choc"].forEach(k => $("t-" + k).classList.toggle("opened", !!state[k]));
-  const all = state.movie && state.shop && state.choc;
-  $("toFinal").disabled = !all;
-  $("toFinal").textContent = all ? "Santa's last secret ✨" : "🔒 Santa's last secret";
-  if (all) setTimeout(() => talk("You opened them all! One last secret… 🤫"), 900);
+  const keys = ["movie", "shop", "choc"], done = keys.filter(k => state[k]), n = done.length, all = n === 3;
+  keys.forEach(k => { const t = $("t-" + k); t.classList.toggle("opened", !!state[k]); t.querySelector(".badge").textContent = state[k] ? "✅ OPENED" : "NEW"; });
+  $("hubProg").querySelectorAll("i").forEach((d, i) => d.classList.toggle("on", i < n));
+  $("hubCount").textContent = n + " of 3 opened";
+  $("hubHint").textContent = all ? "All done! Tap the golden button 👇" : "Open all three to unlock Santa's last secret.";
+  $("toFinal").disabled = !all; $("toFinal").classList.toggle("ready", all);
+  $("toFinal").textContent = all ? "✨ Santa's last secret ✨" : "🔒 Last secret (" + n + "/3)";
+  const next = keys.find(k => !state[k]);
+  setTimeout(() => {
+    if (curScreen !== "hub") return;
+    if (all) { mrsIn("Checklist complete ✅✅✅ Tap the golden button at the top for Santa's last secret! ☝️"); $("hub").scrollTo({ top: 0, behavior: "smooth" }); }
+    else if (!n) mrsIn("Your HR checklist 📋 Open all 3 surprises. Tap any card to start!");
+    else mrsIn(n + "/3 done ✅ Next up: " + TILE_NAMES[next] + " 👇");
+  }, 700);
 }
 $("toFinal").addEventListener("click", () => go("final"));
 
@@ -1085,7 +1135,7 @@ function scratch(card) {
       if (done) return;
       const d = x.getImageData(0, 0, cv.width, cv.height).data; let c = 0;
       for (let i = 3; i < d.length; i += 64) if (d[i] === 0) c++;
-      if (c / (d.length / 64) > .42) { done = true; cv.style.opacity = 0; cv.style.pointerEvents = "none"; const b = card.getBoundingClientRect(); confettiBurst(b.left + b.width / 2, b.top + b.height / 2); sfx("magic", .6); buzz([30, 30, 90]); }
+      if (c / (d.length / 64) > .42) { done = true; cv.style.opacity = 0; cv.style.pointerEvents = "none"; const b = card.getBoundingClientRect(); confettiBurst(b.left + b.width / 2, b.top + b.height / 2); sfx("magic", .6); buzz([30, 30, 90]); setTimeout(() => $("backPill").classList.add("pulse"), 1500); }
     };
     const rub = e => { if (!down) return; const [px, py] = pos(e); x.beginPath(); x.arc(px, py, 24 * dpr, 0, 6.3); x.fill(); if (++n % 10 === 0) { check(); buzz(6); } };
     cv.onpointerdown = e => { down = true; cv.setPointerCapture(e.pointerId); rub(e); };
@@ -1408,6 +1458,9 @@ function showFinal() {
   gsap.set(panel, { opacity: 0, y: 40 });
   setTimeout(async () => {
     if (!here()) return;
+    await mrsIn("Final HR review… 📋"); await wait(1300); if (!here()) return;
+    approve("APPROVED ✅", "CHRISTMAS CHEER IS MANDATORY"); mrsTalk("Christmas cheer is now MANDATORY! 😄 Over to you, Santa!"); await wait(2600); mrsOut(); await wait(400);
+    if (!here()) return;
     const ok = reduce ? true : await moonJourney(here);
     if (!ok) { gsap.set(panel, { opacity: 1, y: 0 }); return; }
     gsap.to(panel, { opacity: 1, y: 0, duration: .9, ease: "back.out(1.6)" });
@@ -1420,7 +1473,7 @@ function showFinal() {
 $("replay").addEventListener("click", () => {
   Object.keys(state).forEach(k => delete state[k]); save();
   document.querySelectorAll("#locks span").forEach(s => { s.textContent = "🔒"; s.classList.remove("open"); });
-  resetChoc(); santa.classList.remove("nosack"); gsap.set(["#ride", "#rideShadow"], { opacity: 0 }); gsap.set("#moon", { scale: 1 });
+  resetChoc(); santa.classList.remove("nosack"); if (window.Flight) Flight.stop(); gsap.set(["#ride", "#rideShadow"], { opacity: 0 }); gsap.set("#moon", { scale: 1 });
   $("start").classList.add("hidden");
   go("intro"); intro();
 });
