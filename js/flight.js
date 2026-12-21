@@ -46,12 +46,18 @@ function makeSleigh() {
 }
 
 function makeGift(color) {
-  const g = new THREE.Group();
-  const box = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.55, roughness: 0.3 }));
-  const rib = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.9, 0.6), toneMapped: false });
-  g.add(box, new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.94, 0.16), rib), new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.94, 0.94), rib));
-  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.04, 8, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.4, 0.6), toneMapped: false, transparent: true, opacity: 0.7 }));
+  const g = new THREE.Group(), box3 = new THREE.Group();
+  // a clear present: coloured box, gold ribbon both ways, a bow on top; lit, not blown out by the glow
+  const box = new THREE.Mesh(new RoundedBoxGeometry(0.9, 0.9, 0.9, 3, 0.07), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.22, roughness: 0.35 }));
+  const rib = new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0x7a5200, emissiveIntensity: 0.6, metalness: 0.6, roughness: 0.25 });
+  box3.add(box, new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.94, 0.18), rib), new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.94, 0.94), rib));
+  [-1, 1].forEach(sd => { const loop = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.06, 10, 20), rib); loop.position.set(sd * 0.16, 0.6, 0); loop.rotation.set(0, 0, sd * 0.7); box3.add(loop); });
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), rib); knot.position.y = 0.52; box3.add(knot);
+  g.add(box3); g.userData.box = box3;
+  // a big glowing ring that faces the player, so every gift is easy to spot
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.05, 8, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.5, 0.5), toneMapped: false, transparent: true, opacity: 0.85 }));
   g.add(halo); g.userData.halo = halo;
+  g.scale.setScalar(1.8);
   return g;
 }
 
@@ -91,7 +97,7 @@ function start(hooks) {
   const streaks = new THREE.Points(sg, new THREE.PointsMaterial({ size: 0.09, map: dot(), color: new THREE.Color(1.2, 1.2, 1.6), toneMapped: false, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
   streaks.frustumCulled = false; scene.add(streaks);
 
-  const sleigh = makeSleigh(); scene.add(sleigh);
+  const sleigh = makeSleigh(); sleigh.scale.setScalar(0.82); scene.add(sleigh);
   const trailN = 160, tp = new Float32Array(trailN * 3), tl = new Float32Array(trailN);
   const tg = new THREE.BufferGeometry(); tg.setAttribute("position", new THREE.BufferAttribute(tp, 3));
   const trail = new THREE.Points(tg, new THREE.PointsMaterial({ size: 0.12, map: dot(), color: new THREE.Color(0.4, 1.4, 2), toneMapped: false, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -142,7 +148,7 @@ function start(hooks) {
     sleigh.position.set(S.x, S.y, 0); sleigh.rotation.z = -(S.x - px) / Math.max(dt, 0.001) * 0.04; sleigh.rotation.x = (S.y - py) / Math.max(dt, 0.001) * 0.03 + Math.sin(S.t * 6) * 0.02;
     sleigh.position.y += Math.sin(S.t * 5) * 0.05;
     sleigh.userData.flames.forEach(f => { f.scale.set(1, 0.8 + Math.random() * 0.5 + S.boost / 30, 1); });
-    camera.position.set(S.x * 0.45, S.y * 0.45 + 1.9, 5.4 + (S.boost + S.warp * 0.2) / 30); camera.lookAt(S.x * 0.3, S.y * 0.3 - 0.4, -22);
+    camera.position.set(S.x * 0.45, S.y * 0.45 + 2.6, 7.2 + (S.boost + S.warp * 0.2) / 30); camera.lookAt(S.x * 0.3, S.y * 0.3 + 0.7, -30);
     camera.position.x += (Math.random() - 0.5) * S.hitT * 0.6;
     // tunnel
     rings.forEach((m, i) => { m.position.z += dz; if (m.position.z > 6) m.position.z -= rings.length * 13; m.rotation.z += dt * 0.2 * (i % 2 ? 1 : -1); });
@@ -161,8 +167,8 @@ function start(hooks) {
     // gifts
     gifts.forEach(g => {
       if (!g.visible) return;
-      g.position.z += dz; g.rotation.y += dt * 2; g.rotation.x += dt; g.userData.halo.rotation.z += dt * 3;
-      if (Math.abs(g.position.z) < 1.2 && Math.hypot(g.position.x - S.x, g.position.y - S.y) < 1.35 && S.run) {
+      g.position.z += dz; g.userData.box.rotation.y += dt * 2; g.userData.box.rotation.x = Math.sin(S.t * 2) * 0.3; g.userData.halo.scale.setScalar(1 + Math.sin(S.t * 6) * 0.06);
+      if (Math.abs(g.position.z) < 1.6 && Math.hypot(g.position.x - S.x, g.position.y - S.y) < 1.9 && S.run) {
         g.visible = false; S.got++; hooks.onGift(S.got, NEED);
         if (S.got >= NEED) win();
       } else if (g.position.z > 8) g.visible = false;

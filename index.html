@@ -323,6 +323,10 @@ body.has3d .sky, body.has3d #stars, body.has3d .hills, body.has3d #snow { displa
 .demo { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); }
 .summary { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .sig { color: #efeaff; } .link { color: #c9c3ff; }
+#replay { display: block; margin: 18px auto 0; padding: 11px 24px; border-radius: 999px; cursor: pointer;
+          font: 600 15px Poppins, sans-serif; color: #fff; background: rgba(255,255,255,.16); border: 1.5px solid rgba(255,255,255,.5);
+          backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 6px 18px rgba(0,0,0,.45); text-shadow: 0 1px 4px rgba(0,0,0,.5); }
+#replay:active { transform: scale(.96); }
 #locks, .music { background: rgba(12,8,40,.55); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #fff; }
 .mcard .b { box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 8px 20px rgba(0,0,0,.45); }
 body.has3d .biggift { display: none; }
@@ -636,13 +640,13 @@ body.has3d .biggift { display: none; }
     <div class="panel">
       <div class="kick">Game 3 of 3 · the final lock</div>
       <h2 class="xmas">Christmas Doomsday!</h2>
-      <p>The <b>Gloom King</b> is attacking the North Pole! Help <b>Super Santa</b> save Christmas.</p>
+      <p>The <b>Gloom King</b> is attacking the North Pole! Help <b>Thor Santa</b> and his hammer save Christmas.</p>
       <ol class="steps">
-        <li><b>Tap the ☄️ ice meteors</b> to zap them.</li>
-        <li>Grab a falling <b>🍪 cookie</b> for a MEGA laser!</li>
+        <li><b>Tap the ☄️ ice meteors</b> to strike them with lightning ⚡</li>
+        <li>Grab a falling <b>🍪 cookie</b> for MEGA lightning!</li>
         <li>Then <b>tap the Gloom King 👑</b> and his ⛄ snowmen until he gives up!</li>
       </ol>
-      <button class="btn" id="heroGo">Suit up! 🦸</button>
+      <button class="btn" id="heroGo">Lift the hammer! 🔨</button>
     </div>
   </div>
   <div class="overlay hidden" id="heroWin">
@@ -667,7 +671,7 @@ body.has3d .biggift { display: none; }
       <svg class="sigline" viewBox="0 0 220 24" aria-hidden="true"><path d="M6 16 C50 4, 90 22, 130 12 S200 6, 214 14" fill="none" stroke="url(#sg)" stroke-width="3" stroke-linecap="round"/>
       <defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#ffd166" stop-opacity="0"/><stop offset=".25" stop-color="#ffd166"/><stop offset="1" stop-color="#ff9f43"/></linearGradient></defs></svg>
       <span class="sigtag">Secret Santa · Christmas 2026</span></div>
-    <button class="link" id="replay">Play it all again</button>
+    <button class="replay" id="replay">🔁 Play it all again</button>
   </div>
 </section>
 
@@ -1504,10 +1508,10 @@ $("replay").addEventListener("click", () => {
 /* ================= GAME 3: Christmas Doomsday (original characters) ================= */
 const hc = $("heroCv"), hx = hc.getContext("2d");
 const santaImg = new Image();   // the guide Santa's own drawing, reused in the game
-santaImg.src = "img/santa_big.png";
+santaImg.src = "img/santa_thor.png";
 const H = { run: false, loop: false, phase: "", met: [], bombs: [], men: [], cookies: [], parts: [], beams: [], words: [], shield: 100, kills: 0, need: 10,
             boss: null, spawn: 0, spawnN: 0, t: 0, shake: 0, flash: 0, last: 0, W: 0, Ht: 0, town: [], stars: [], combo: 0, comboT: 0, power: 0,
-            santaY: 0, kick: 0, quote: null, tauntT: 4, bolt: null };
+            santaY: 0, kick: 0, quote: null, tauntT: 4, bolt: null, toss: null };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const TAUNTS = ["Christmas is CANCELLED! 😈", "Is that all you've got, Santa?", "I'll freeze all your cookies! 🥶", "Presents are SO overrated!", "MWAHAHA! 😈"];
 const OUCH = ["Ouch! My crown! 😖", "Hey! That tickles!", "Not the face!!", "Okay… that one hurt 😣"];
@@ -1537,7 +1541,7 @@ function heroOpen() {
   if (!H.loop) { H.loop = true; H.last = performance.now(); requestAnimationFrame(heroLoop); }
   setTimeout(() => { thunder(); quote("boss", "MWAHAHA! I am the GLOOM KING and I'll freeze Christmas FOREVER! ❄️😈", 3); }, 1000);
   setTimeout(() => { if (H.boss) H.boss.leaving = true; }, 4100);
-  setTimeout(() => quote("santa", "Not on my watch! 🦸 Help me, partner!", 2.6), 4400);
+  setTimeout(() => quote("santa", "Not on my watch! 🔨⚡ Help me, partner!", 2.6), 4400);
   setTimeout(() => { if (H.phase === "intro") $("heroHow").classList.remove("hidden"); }, 6600);
 }
 $("heroNext").addEventListener("click", () => { go("gift"); openGift(); });
@@ -1556,7 +1560,8 @@ function boomAt(x, y, col, n = 26, power = 260) {
 }
 function word(x, y, text, col) { H.words.push({ x, y, text, t: .9, col: col || pick(["#ffd23f", "#ff4d6d", "#4dff9a", "#9bf6ff"]) }); }
 function zap(x, y) {
-  H.beams.push({ x, y, life: .18 }); H.kick = .12;
+  H.beams.push({ x, y, life: .22 }); H.kick = .12;
+  if (!H.toss) H.toss = { x, y, t: 0 };   // Mjolnir spins out to the target and flies back
   sfx("laser", .22, .85 + Math.random() * .35); buzz(12);
 }
 function bang() { sfx("pop", .4, .75 + Math.random() * .5); buzz(20); }
@@ -1581,7 +1586,7 @@ function hitTarget(m) {
   zap(m.x, m.y); bang(); boomAt(m.x, m.y, ["#9bf6ff", "#fff", "#4dc3ff", "#ffd23f"]); combo(m.x, m.y);
   if (H.cookies.includes(m)) {
     H.cookies = H.cookies.filter(c => c !== m); H.power = 6;
-    banner("COOKIE POWER! 🍪"); quote("santa", "Cookie power! MEGA LASER! 🍪⚡", 2); chime(1200); setTimeout(() => chime(1500), 120);
+    banner("COOKIE POWER! 🍪"); quote("santa", "Cookie power! MEGA LIGHTNING! 🍪⚡", 2); chime(1200); setTimeout(() => chime(1500), 120);
   } else if (H.met.includes(m)) {
     H.met = H.met.filter(x => x !== m); H.kills++;
     if (H.kills === 5) quote("santa", "Great shooting, partner! 🎯", 1.8);
@@ -1723,20 +1728,41 @@ function heroDraw() {
   c.beginPath(); c.ellipse(W / 2, G, W * .62, G * .42, 0, Math.PI, 0); c.fill(); c.stroke();
   H.town.forEach(t => { c.fillStyle = "#1b0f2e"; c.fillRect(t.x, G - t.h, t.w, t.h); c.fillStyle = "#ffd56b"; t.win.forEach((on, i) => { if (on) c.fillRect(t.x + 6 + (i % 2) * (t.w / 2 - 2), G - t.h + 8 + Math.floor(i / 2) * 16, 7, 8); }); c.fillStyle = "#fff"; c.fillRect(t.x - 2, G - t.h - 4, t.w + 4, 6); });
   c.fillStyle = "#eaf1ff"; c.fillRect(-20, G, W + 40, Hh - G + 20);
-  // Super Santa (flies in, recoils when he fires, glows gold with cookie power)
+  // Thor-Santa (flies in, recoils when he strikes, glows gold with cookie power)
   const sx = W / 2, sy = G - 6 + H.santaY + Math.sin(H.t * 3) * 3 - H.kick * 40;
   if (H.power > 0) { const g = c.createRadialGradient(sx, sy - 40, 10, sx, sy - 40, 90); g.addColorStop(0, "rgba(255,210,63,.7)"); g.addColorStop(1, "rgba(255,210,63,0)"); c.fillStyle = g; c.beginPath(); c.arc(sx, sy - 40, 90, 0, 6.3); c.fill(); }
-  c.fillStyle = "#d62839"; c.beginPath(); c.moveTo(sx - 16, sy - 62); c.quadraticCurveTo(sx - 44 + Math.sin(H.t * 7) * 8, sy - 20, sx - 34, sy + 4); c.lineTo(sx + 34, sy + 4); c.quadraticCurveTo(sx + 44 + Math.sin(H.t * 7 + 1) * 8, sy - 20, sx + 16, sy - 62); c.fill();
-  if (santaImg.complete && santaImg.naturalWidth) c.drawImage(santaImg, sx - 48, sy - 100, 92, 100);
+  const tw = 132, th = tw * 637 / 600, tx = sx - tw * .5, ty = sy - th + 8;   // Thor-Santa picture (600x637)
+  const hamX = tx + tw * .2, hamY = ty + th * .11;                            // Mjolnir's head in the picture
+  if (santaImg.complete && santaImg.naturalWidth) c.drawImage(santaImg, tx, ty, tw, th);
   else { c.font = "58px serif"; c.textAlign = "center"; c.fillText("🎅", sx, sy - 6); }
+  const glowC = H.power > 0 ? "#ffd23f" : "#7fd3ff";
+  if (H.beams.length) { const g = c.createRadialGradient(hamX, hamY, 2, hamX, hamY, 46); g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(1, "rgba(127,211,255,0)"); c.fillStyle = g; c.beginPath(); c.arc(hamX, hamY, 46, 0, 6.3); c.fill(); }
   c.textAlign = "center"; c.textBaseline = "alphabetic";
-  c.font = "700 14px Poppins, sans-serif"; c.fillStyle = "#ffd23f"; c.fillText(H.power > 0 ? "MEGA SANTA!" : "SUPER SANTA", sx, sy + 20);
+  c.font = "800 14px Poppins, sans-serif"; c.fillStyle = H.power > 0 ? "#ffd23f" : "#9fdcff"; c.shadowColor = "#000"; c.shadowBlur = 6;
+  c.fillText(H.power > 0 ? "⚡ MEGA THOR! ⚡" : "THOR SANTA", sx, sy + 22); c.shadowBlur = 0;
+  // lightning from the hammer to every tap (re-jagged each frame, so it crackles)
   H.beams.forEach(bm => {
-    c.globalAlpha = Math.min(1, bm.life * 8); c.shadowColor = H.power > 0 ? "#ffd23f" : "#ff2d55"; c.shadowBlur = 20;
-    c.strokeStyle = "#fff"; c.lineWidth = H.power > 0 ? 12 : 8; c.beginPath(); c.moveTo(sx, sy - 62); c.lineTo(bm.x, bm.y); c.stroke();
-    c.strokeStyle = H.power > 0 ? "#ffd23f" : "#ff2d55"; c.lineWidth = 3; c.setLineDash([10, 8]); c.stroke(); c.setLineDash([]);
+    const pts = [[hamX, hamY]], n = 8;
+    for (let i = 1; i < n; i++) { const t = i / n; pts.push([hamX + (bm.x - hamX) * t + (Math.random() - .5) * 30, hamY + (bm.y - hamY) * t + (Math.random() - .5) * 30]); }
+    pts.push([bm.x, bm.y]);
+    c.globalAlpha = Math.min(1, bm.life * 7); c.lineJoin = "round";
+    c.shadowColor = glowC; c.shadowBlur = 26; c.strokeStyle = glowC; c.lineWidth = H.power > 0 ? 11 : 8;
+    c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
+    c.strokeStyle = "#fff"; c.lineWidth = H.power > 0 ? 4 : 3; c.stroke();
+    const k = 3 + Math.floor(Math.random() * 3), [bx, by] = pts[k];                 // a side branch
+    c.lineWidth = 2; c.beginPath(); c.moveTo(bx, by); c.lineTo(bx + (Math.random() - .5) * 70, by + 20 + Math.random() * 40); c.stroke();
     c.shadowBlur = 0; c.globalAlpha = 1;
   });
+  // the thrown hammer: out to the target and back to Thor-Santa's hand
+  if (H.toss) {
+    const T = H.toss; T.t += 1 / 60; const out = Math.min(1, T.t / .16), back = Math.max(0, (T.t - .16) / .2), f = back > 0 ? 1 - back : out;
+    const x = hamX + (T.x - hamX) * f, y = hamY + (T.y - hamY) * f;
+    c.save(); c.translate(x, y); c.rotate(T.t * 30);
+    c.fillStyle = "#8a5a33"; c.fillRect(-4, 0, 8, 34);
+    const hg = c.createLinearGradient(0, -16, 0, 6); hg.addColorStop(0, "#f4f6fb"); hg.addColorStop(1, "#6c7488"); c.fillStyle = hg;
+    c.shadowColor = glowC; c.shadowBlur = 16; c.fillRect(-24, -16, 48, 22); c.shadowBlur = 0; c.restore();
+    if (back >= 1) H.toss = null;
+  }
   H.met.forEach(m => {
     for (let i = 5; i >= 1; i--) { c.globalAlpha = .12 * (6 - i); c.fillStyle = "#9bf6ff"; c.beginPath(); c.arc(m.x - m.vx * .05 * i, m.y - m.vy * .05 * i, m.r * (1 - i * .12), 0, 6.3); c.fill(); }
     c.globalAlpha = 1; const g = c.createRadialGradient(m.x - 4, m.y - 4, 2, m.x, m.y, m.r);
