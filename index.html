@@ -266,6 +266,12 @@ button { font-family: inherit; }
 .voucher .lbl { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #888; margin-top: 8px; }
 .voucher .code { font-family: ui-monospace, Menlo, monospace; font-size: 20px; font-weight: 700; letter-spacing: .06em; word-break: break-all; }
 .voucher .copy { margin-left: 8px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 8px; border: 1.5px solid var(--green); background: none; color: var(--green); cursor: pointer; vertical-align: middle; }
+.voucher .vault { margin-top: 6px; display: flex; flex-direction: column; gap: 8px; }
+.voucher .vhint { font-size: 14px; font-weight: 600; line-height: 1.4; }
+.voucher .vault input { font: 600 17px Poppins, sans-serif; padding: 10px 12px; border-radius: 10px; border: 2px solid #e2c56b; outline: none; color: var(--ink); background: #fffaf0; }
+.voucher .vault input:focus { border-color: var(--green); }
+.voucher .vbtn { font: 700 15px Poppins, sans-serif; padding: 10px; border-radius: 10px; border: 0; color: #fff; background: var(--green); cursor: pointer; }
+.voucher .vmsg { font-size: 13px; color: var(--red); min-height: 1em; }
 .voucher canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; transition: opacity .6s; }
 .howto { margin-top: 14px; text-align: left; font-size: 14px; line-height: 1.6; background: rgba(255,255,255,.12); border-radius: 14px; padding: 12px 14px 12px 32px; backdrop-filter: blur(6px); }
 .vbtns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
@@ -1133,8 +1139,44 @@ function fillVoucher(body, rows) {
   if (!real.length) { body.append(el("div", null, "🎅 Oops! Santa forgot to add this code. Ask your Secret Santa! 😄")); return; }
   real.forEach(r => body.append(codeRow(r[0], r[1])));
 }
-fillVoucher($("bmsBody"), [["Card number", CODES.bmsCard], ["PIN", CODES.bmsPin]]);
-fillVoucher($("amzBody"), [["Claim code", CODES.amazon]]);
+/* codes.json: the codes stored online, ENCRYPTED (AES-GCM, key from her unlock word via PBKDF2);
+   made by lock_codes.py on the sender's laptop, so the plain codes are never in this repo */
+let VAULT = null;
+const b64u8 = t => Uint8Array.from(atob(t), ch => ch.charCodeAt(0));
+const normWord = w => w.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
+async function openVault(word) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(normWord(word)), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64u8(VAULT.salt), iterations: VAULT.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64u8(VAULT.iv) }, key, b64u8(VAULT.ct));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+function lockForm(body) {
+  body.textContent = "";
+  const w = el("div", "vault"), inp = document.createElement("input"), b = el("button", "vbtn", "Unlock 🔓"), msg = el("div", "vmsg", "");
+  inp.type = "text"; inp.autocomplete = "off"; inp.autocapitalize = "off"; inp.spellcheck = false; inp.placeholder = "Type it here";
+  w.append(el("div", "vhint", "🔐 " + (VAULT.hint || "Type your unlock word")), inp, b, msg);
+  const go = async () => {
+    if (!inp.value.trim()) { inp.focus(); return; }
+    b.disabled = true; b.textContent = "Checking… 🎅";
+    try {
+      Object.assign(CODES, await openVault(inp.value)); localStorage.setItem("santaCodes", JSON.stringify(CODES));
+      renderVouchers(); const r = body.getBoundingClientRect(); confettiBurst(r.left + r.width / 2, r.top + 20); sfx("magic", .6); buzz([30, 30, 90]);
+    } catch (e) {
+      b.disabled = false; b.textContent = "Unlock 🔓"; msg.textContent = "Hmm, that's not it. Try again! 🎅"; buzz(120);
+      gsap.fromTo(w, { x: -8 }, { x: 0, duration: .5, ease: "elastic.out(1, .3)" });
+    }
+  };
+  b.addEventListener("click", go); inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  body.append(w);
+}
+function renderVouchers() {
+  const need = !(CODES.bmsCard || CODES.amazon) && VAULT;
+  if (need) { lockForm($("bmsBody")); lockForm($("amzBody")); return; }
+  fillVoucher($("bmsBody"), [["Card number", CODES.bmsCard], ["PIN", CODES.bmsPin]]);
+  fillVoucher($("amzBody"), [["Claim code", CODES.amazon]]);
+}
+renderVouchers();
+fetch("codes.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.ct) { VAULT = j; renderVouchers(); } }).catch(() => {});
 
 async function pickShow(it, kind) {
   state.movie = it.name; save();
