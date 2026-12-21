@@ -59,9 +59,6 @@ button { font-family: inherit; }
 @keyframes dance { 0%, 100% { translate: 0 0; rotate: -6deg; scale: 1.04 .96; } 25% { translate: 0 -12px; rotate: 0deg; scale: .97 1.04; }
                    50% { translate: 0 0; rotate: 6deg; scale: 1.04 .96; } 75% { translate: 0 -12px; rotate: 0deg; scale: .97 1.04; } }
 #santa.lift .sbody { animation: hop .22s ease-in-out infinite alternate; }
-#ride { position: fixed; left: 0; top: 0; z-index: 32; pointer-events: none; opacity: 0; will-change: transform; }
-#ride img { display: block; width: 100%; filter: drop-shadow(0 12px 12px rgba(0,0,0,.35)); }
-#rideShadow { position: fixed; left: 0; top: 0; z-index: 31; width: 220px; height: 22px; border-radius: 50%; background: radial-gradient(rgba(20,20,60,.45), transparent 70%); pointer-events: none; opacity: 0; }
 #say { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(250px, 66vw);
        background: #fff; color: var(--ink); border-radius: 18px; padding: 9px 14px; font-size: 15px; font-weight: 600; line-height: 1.35;
        box-shadow: 0 6px 18px rgba(0,0,0,.3); text-align: center; transition: opacity .25s, transform .25s; }
@@ -159,7 +156,7 @@ button { font-family: inherit; }
 .tile.hero { background: linear-gradient(135deg, #1a0b2e, #7b1e3a 60%, #ff4d6d); }
 .tile.hero .amt { background: #9bf6ff; color: #0b2545; }
 
-/* ================= Coco's journey (animated with GSAP) ================= */
+/* ================= story slides (animated with GSAP) ================= */
 .journey { justify-content: flex-start; overflow-y: auto; }
 .stage { width: min(94vw, 430px); height: min(38vh, 330px); flex-shrink: 0; }
 .stage svg { width: 100%; height: 100%; overflow: visible; }
@@ -215,7 +212,7 @@ button { font-family: inherit; }
 .tile.movie::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.9) 45%, rgba(0,0,0,.2) 80%); }
 .tile.movie .posters { z-index: 0; }
 .tile.shop { background: linear-gradient(135deg, #ff9f1c, #ff4d6d); }
-.tile.choc { background: linear-gradient(135deg, #5b2c12, #a0522d); }
+.tile.choc { background: linear-gradient(135deg, #240046, #7b2cbf); }
 .tile .art { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 56px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.3)); }
 .tile:not(.opened)::before { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.28) 50%, transparent 65%); animation: shine 2.6s infinite; pointer-events: none; }
 @keyframes shine { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
@@ -323,7 +320,8 @@ body.has3d .sky, body.has3d #stars, body.has3d .hills, body.has3d #snow { displa
 #locks, .music { background: rgba(12,8,40,.55); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #fff; }
 .mcard .b { box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 8px 20px rgba(0,0,0,.45); }
 body.has3d .biggift { display: none; }
-#final::before { height: 100vh !important; background: linear-gradient(180deg, rgba(4,3,22,.8) 0%, rgba(4,3,22,.55) 60%, rgba(4,3,22,.7) 100%) !important; }
+#final::before { height: 100vh !important; background: linear-gradient(180deg, rgba(4,3,22,.25), transparent 35%) !important; transition: background .9s; }
+#final.reading::before { background: linear-gradient(180deg, rgba(4,3,22,.8) 0%, rgba(4,3,22,.55) 60%, rgba(4,3,22,.7) 100%) !important; }
 .shake-ui { position: fixed; left: 50%; top: calc(var(--safe-t) + 175px); transform: translate(-50%, -50%); z-index: 12; text-align: center; color: #fff; pointer-events: none; width: 90vw; }
 .shake-ui .ph { font-size: 34px; vertical-align: middle; display: inline-block; animation: phshake .45s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(255,214,102,.8)); }
 @keyframes phshake { 0%,100% { transform: rotate(-16deg) translateX(-6px); } 50% { transform: rotate(16deg) translateX(6px); } }
@@ -370,6 +368,36 @@ body.has3d .biggift { display: none; }
 .fhint { position: absolute; z-index: 6; left: 0; right: 0; bottom: calc(var(--safe-b) + 30px); text-align: center; color: #fff; font: 700 15px Poppins, sans-serif; text-shadow: 0 2px 10px rgba(0,0,0,.7); }
 .mini-mrs { height: 120px; display: block; margin: 0 auto 6px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.4)); }
 
+/* ================= v9: opening screen ================= */
+#opening { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;
+          background: radial-gradient(ellipse at 50% 40%, rgba(30,16,70,.86), rgba(4,3,22,.97) 75%); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: #fff; }
+#opening.gone { pointer-events: none; }
+#opening .kick { margin-bottom: 10px; }
+#opening h1 { font-family: "Mountains of Christmas", Georgia, serif; font-weight: 700; font-size: clamp(50px, 15vw, 84px); line-height: 1;
+             background: linear-gradient(180deg, #fff8e1, #ffd166 55%, #ff9f43); -webkit-background-clip: text; background-clip: text; color: transparent;
+             filter: drop-shadow(0 3px 0 rgba(122,15,31,.55)) drop-shadow(0 0 26px rgba(255,170,60,.5)); }
+#opening p { margin-top: 12px; font-size: 16px; color: #e8e4ff; }
+#opening .snd { margin-top: 22px; font-size: 14px; color: #7cf5c8; letter-spacing: .05em; }
+#opening .btn { margin-top: 14px; font-size: 19px; padding: 0 34px; min-height: 58px; animation: pillPulse 1.2s ease-in-out infinite; }
+#opening .gift { font-size: 70px; animation: float 2.6s ease-in-out infinite; filter: drop-shadow(0 0 24px rgba(255,209,102,.6)); }
+
+.sigline { display: block; width: min(220px, 60vw); height: 24px; margin: -4px auto 0; opacity: 0; transition: opacity 1s .6s; }
+.sig .name.show ~ .sigline { opacity: 1; }
+.sigtag { display: block; margin-top: 6px; font-size: 11px; font-weight: 700; letter-spacing: .28em; text-transform: uppercase; color: #7cf5c8; opacity: 0; transition: opacity 1s 1s; }
+.sig .name.show ~ .sigtag { opacity: 1; }
+
+.hrbook { margin-top: 22px; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; color: #fff; }
+.hrbook .cover { font-size: min(34vw, 150px); line-height: 1; filter: drop-shadow(0 14px 24px rgba(0,0,0,.45)) drop-shadow(0 0 30px rgba(255,209,102,.35)); animation: float 3s ease-in-out infinite; }
+.hrbook .lbl { font: 700 15px Poppins, sans-serif; padding: 8px 16px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); animation: pillPulse 1.4s ease-in-out infinite; }
+.slide.journey { justify-content: flex-start; overflow-y: auto; overflow-x: hidden; padding-top: calc(var(--safe-t) + 92px); padding-bottom: calc(var(--safe-b) + 150px); }
+.slide.journey .stage { height: min(26vh, 220px); }
+.slide.journey p { font-size: 14.5px; line-height: 1.5; margin-top: 6px; }
+.slide.journey .fact { font-size: 12.5px; }
+.slide.journey h3 { font-size: clamp(22px, 6.4vw, 28px); margin-top: 2px; }
+.chap { display: flex; gap: 8px; align-items: center; justify-content: center; margin-bottom: 6px; }
+.yearbadge { font: 800 15px Poppins, sans-serif; color: #2b1a00; background: linear-gradient(135deg, #ffe7a3, #ffb703); padding: 4px 12px; border-radius: 999px; box-shadow: 0 0 16px rgba(255,183,3,.5); }
+.chapn { font: 700 12px Poppins, sans-serif; letter-spacing: .08em; color: rgba(255,255,255,.75); text-transform: uppercase; }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
@@ -382,8 +410,7 @@ body.has3d .biggift { display: none; }
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
 <div class="sky"></div>
-<audio id="bgm" src="audio/music.mp3" loop preload="auto"></audio>
-<audio id="bgmEpic" src="audio/epic.mp3" loop preload="none"></audio>
+
 <div id="stars"></div>
 <div class="moon" id="moon"></div>
 <svg class="hills" viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true">
@@ -466,7 +493,7 @@ body.has3d .biggift { display: none; }
   </div>
   <div class="biggift shake" id="biggift">
     <div class="beam"></div>
-    <div class="flyout" style="--x:-90px">🎬</div><div class="flyout" style="--x:0px">🛍️</div><div class="flyout" style="--x:90px">🍫</div>
+    <div class="flyout" style="--x:-90px">🎬</div><div class="flyout" style="--x:0px">🛍️</div><div class="flyout" style="--x:90px">📜</div>
     <div class="lid"><b>🎀</b></div>
     <div class="box"></div>
   </div>
@@ -486,16 +513,16 @@ body.has3d .biggift { display: none; }
   <div class="tiles">
     <button class="tile movie" id="t-movie" data-go="movie"><span class="badge">NEW</span>
       <div class="posters"><img src="img/mv_king.jpg" alt=""><img src="img/ev_rahman.jpg" alt=""><img src="img/mv_avengers.jpg" alt=""></div>
-      <span class="amt">₹1,000</span><span class="tick">✅</span>
+      <span class="amt">₹500</span><span class="tick">✅</span>
       <span class="t">Movie, Show or New Year Party</span><span class="s">Pick one on BookMyShow</span>
     </button>
     <button class="tile shop" id="t-shop" data-go="shop"><span class="badge">NEW</span>
-      <span class="art">🛍️</span><span class="amt">₹500</span><span class="tick">✅</span>
+      <span class="art">🛍️</span><span class="amt">₹250</span><span class="tick">✅</span>
       <span class="t">Shopping Spree</span><span class="s">Treat yourself on Amazon</span>
     </button>
     <button class="tile choc" id="t-choc" data-go="choc"><span class="badge">NEW</span>
-      <span class="art">🍫</span><span class="tick">✅</span>
-      <span class="t">Rare Chocolates</span><span class="s">…and Coco's great journey</span>
+      <span class="art">📜</span><span class="tick">✅</span>
+      <span class="t">The Story of HR</span><span class="s">From factory floors to AI · 200 years</span>
     </button>
   </div>
 </section>
@@ -523,7 +550,7 @@ body.has3d .biggift { display: none; }
     <div class="sub">Here's your ticket money. Scratch the gold card ✨</div>
     <div class="voucher" id="bmsVoucher">
       <div class="brand"><span>BookMyShow Gift Card</span><span>🎟️</span></div>
-      <div class="val">₹1,000</div>
+      <div class="val">₹500</div>
       <div id="bmsBody"></div>
       <canvas></canvas>
     </div>
@@ -532,7 +559,7 @@ body.has3d .biggift { display: none; }
       <li>At payment, pick <b>Gift Voucher / Gift Card</b>.</li>
       <li>Enter the card number and PIN. Enjoy! 🍿</li>
     </ol>
-    <div class="vbtns"><a class="btn" id="bmsLink" target="_blank" rel="noopener">Book on BookMyShow</a><button class="btn ghost" data-go="hub">My surprises</button></div>
+    <div class="vbtns"><a class="btn" id="bmsLink" target="_blank" rel="noopener">Book on BookMyShow</a></div>
   </div>
 </section>
 
@@ -554,26 +581,27 @@ body.has3d .biggift { display: none; }
     <div class="sub">Scratch to reveal your shopping card ✨</div>
     <div class="voucher" id="amzVoucher">
       <div class="brand"><span>Amazon Pay Gift Card</span><span>💳</span></div>
-      <div class="val">₹500</div>
+      <div class="val">₹250</div>
       <div id="amzBody"></div>
       <canvas></canvas>
     </div>
     <ol class="howto">
       <li>In the Amazon app go to <b>Amazon Pay → Add Gift Card</b>.</li>
-      <li>Enter the claim code. ₹500 lands in your balance.</li>
+      <li>Enter the claim code. ₹250 lands in your balance.</li>
       <li>Shop for anything you love! 🛒</li>
     </ol>
-    <div class="vbtns"><a class="btn" id="amzLink" target="_blank" rel="noopener">Start shopping</a><button class="btn ghost" data-go="hub">My surprises</button></div>
+    <div class="vbtns"><a class="btn" id="amzLink" target="_blank" rel="noopener">Start shopping</a></div>
   </div>
 </section>
 
 <!-- ===================== CHOCOLATE (full screen story) ===================== -->
 <section class="screen full" id="choc">
-  <div class="topbar"><button class="iconbtn" data-go="hub" aria-label="Back">‹</button><div class="ttl xmas">A sweet story</div></div>
-  <div class="slide" id="chocStart" style="background:linear-gradient(160deg,#3b1a08,#7b3f1d)">
+  <div class="topbar"><button class="iconbtn" data-go="hub" aria-label="Back">‹</button><div class="ttl xmas">The Story of HR</div></div>
+  <div class="slide" id="chocStart" style="background:linear-gradient(160deg,#240046,#5a189a 55%,#9d4edd)">
     <div class="kick" style="color:#ffc94a">Surprise #3</div>
-    <h3>Tap the chocolate to break it open</h3>
-    <div class="chocbar" id="chocbar"></div>
+    <h3>The Story of HR</h3>
+    <p style="max-width:380px;margin-top:6px">From factory floors to artificial intelligence: 200 years of the people who look after people, and how the IT industry changed everything.</p>
+    <button class="hrbook" id="chocbar" aria-label="Open the HR archive"><span class="cover">📖</span><span class="lbl">Tap to open the archive</span></button>
   </div>
   <div class="deck hidden" id="storyDeck"></div>
   <div class="dots hidden" id="storyDots"></div>
@@ -618,7 +646,10 @@ body.has3d .biggift { display: none; }
     <h1 class="xmas">Merry Christmas!</h1>
     <p id="message"></p>
     <div class="summary" id="summary"></div>
-    <div class="sig">With love, your Secret Santa<span class="name xmas" id="senderName"></span></div>
+    <div class="sig">Warm wishes from your Secret Santa<span class="name xmas" id="senderName"></span>
+      <svg class="sigline" viewBox="0 0 220 24" aria-hidden="true"><path d="M6 16 C50 4, 90 22, 130 12 S200 6, 214 14" fill="none" stroke="url(#sg)" stroke-width="3" stroke-linecap="round"/>
+      <defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#ffd166" stop-opacity="0"/><stop offset=".25" stop-color="#ffd166"/><stop offset="1" stop-color="#ff9f43"/></linearGradient></defs></svg>
+      <span class="sigtag">Secret Santa · Christmas 2026</span></div>
     <button class="link" id="replay">Play it all again</button>
   </div>
 </section>
@@ -636,9 +667,17 @@ body.has3d .biggift { display: none; }
     <path d="M9 42 l-8 -6 M51 42 l8 -6" stroke="#3b1a08" stroke-width="4" stroke-linecap="round"/>
   </symbol>
 </defs></svg>
+<div id="opening">
+  <div class="gift">🎁</div>
+  <div class="kick">Merry Christmas</div>
+  <h1>A Secret Santa<br>Surprise</h1>
+  <p>Someone from your team made this just for you.</p>
+  <div class="snd">🎧 Turn your sound on for the full experience</div>
+  <button class="btn gold" id="begin">Tap to begin ✨</button>
+</div>
 <canvas id="confetti"></canvas>
 <div id="wipe"></div>
-<div id="rideShadow"></div><div id="ride" aria-hidden="true"><img src="img/sleigh.png" alt=""></div>
+
 
 <script>
 /* =========================================================================
@@ -652,32 +691,32 @@ const CONFIG = {
   sender: "Sreenath",
   city: "Ahmedabad",
   message: "Thank you for making our workplace a better place: for listening, for caring, and for keeping all of us on track. Wishing you a joyful Christmas and a wonderful New Year!",
-  films: [
-    { img: "img/mv_king.jpg",     name: "King",                 meta: "Shah Rukh Khan · Action, Thriller · Hindi", date: "Releases 24 Dec", hot: "Christmas Eve!", url: "https://in.bookmyshow.com/movies/ahmedabad/king/ET00455480" },
-    { img: "img/mv_jumanji.jpg",  name: "Jumanji: Open World",  meta: "Dwayne Johnson, Kevin Hart · Adventure",    date: "Releases 31 Dec", hot: "New Year's Eve", url: "https://in.bookmyshow.com/movies/ahmedabad/jumanji-open-world/ET00493813" },
-    { img: "img/mv_avengers.jpg", name: "Avengers: Doomsday",   meta: "Marvel · English, Hindi",                  date: "In cinemas from 17 Dec", url: "https://in.bookmyshow.com/movies/ahmedabad/avengers-doomsday/ET00439706" },
-    { img: "img/mv_dune.jpg",     name: "Dune: Part Three",     meta: "Sci-fi epic · English, Hindi",             date: "In cinemas from 18 Dec", url: "https://in.bookmyshow.com/movies/ahmedabad/dune-part-three/ET00491771" },
-    { img: "img/mv_golmaal.jpg",  name: "Golmaal 5",            meta: "Ajay Devgn · Comedy · Hindi",              date: "Releases 8 Jan", url: "https://in.bookmyshow.com/movies/ahmedabad/golmaal-5/ET00118953" },
-    { img: "img/mv_lovewar.jpg",  name: "Love & War",           meta: "Sanjay Leela Bhansali · Hindi",            date: "Releases 21 Jan", url: "https://in.bookmyshow.com/movies/ahmedabad/love-war/ET00384768" }
+  films: [   // BookMyShow Ahmedabad, checked 21 Dec 2026; ratings are audience scores out of 10
+    { img: "img/mv_king.jpg",     name: "King",                meta: "Shah Rukh Khan · Action, Thriller · Hindi", date: "Releases 24 Dec", hot: "Christmas Eve!", covered: true, url: "https://in.bookmyshow.com/movies/ahmedabad/king/ET00455480" },
+    { img: "img/mv_avengers.jpg", name: "Avengers: Doomsday",  meta: "Marvel · English, Hindi · ⭐ 8.5/10",      date: "In cinemas now", covered: true, url: "https://in.bookmyshow.com/movies/ahmedabad/avengers-doomsday/ET00439706" },
+    { img: "img/mv_dune.jpg",     name: "Dune: Part Three",    meta: "Sci-fi epic · English, Hindi · ⭐ 8.7/10", date: "In cinemas now", covered: true, url: "https://in.bookmyshow.com/movies/ahmedabad/dune-part-three/ET00491771" },
+    { img: "img/mv_amba.jpg",     name: "Amba",                meta: "Gujarati drama · ⭐ 9.5/10",                date: "In cinemas now", hot: "Top rated", covered: true, url: "https://in.bookmyshow.com/movies/ahmedabad/amba/ET00514117" },
+    { img: "img/mv_ramayana.jpg", name: "Ramayana",            meta: "Epic · Hindi & more · ⭐ 9.1/10",          date: "Still in cinemas", covered: true, url: "https://in.bookmyshow.com/movies/ahmedabad/ramayana/ET00451914" },
+    { img: "img/mv_jumanji.jpg",  name: "Jumanji: Open World", meta: "Dwayne Johnson, Kevin Hart · Adventure",    date: "Releases 31 Dec", hot: "New Year's Eve", covered: true, url: "https://in.bookmyshow.com/movies/ahmedabad/jumanji-open-world/ET00493813" },
+    { img: "img/mv_golmaal.jpg",  name: "Golmaal 5",           meta: "Ajay Devgn · Comedy · Hindi",              date: "Releases 8 Jan", covered: true, url: "https://in.bookmyshow.com/movies/ahmedabad/golmaal-5/ET00118953" },
+    { img: "img/mv_lovewar.jpg",  name: "Love & War",          meta: "Sanjay Leela Bhansali · Hindi",            date: "Releases 21 Jan", covered: true, url: "https://in.bookmyshow.com/movies/ahmedabad/love-war/ET00384768" }
   ],
-  events: [
-    { img: "img/ev_rahman.jpg",   name: "A.R. Rahman: The Wonderment Tour", meta: "Gift City, Ahmedabad",              date: "Sat, 27 Mar", price: "₹799 onwards", hot: "Concert", url: "https://in.bookmyshow.com/events/ar-rahman-the-wonderment-tour-live-ahmedabad/ET00515069" },
-    { img: "img/ev_anandam.jpg",  name: "Anandam ft. Shankar Mahadevan, Shaan & Bhoomi", meta: "Savanna Party Lawn",     date: "Sun, 27 Dec", price: "₹1,499 onwards", hot: "Concert", url: "https://in.bookmyshow.com/events/anandam-the-heartbeat-of-india/et92wj0fi0" },
-    { img: "img/ev_bismil.jpg",   name: "Bismil ki Mehfil",                 meta: "The Forum, Hotel & Convention",      date: "Sat, 26 Dec", price: "₹1,499 onwards", hot: "Music", url: "https://in.bookmyshow.com/events/bismil-ki-mehfil-ahmedabad/etc90d6mmu" },
-    { img: "img/ev_lafznama.jpg", name: "Lafznama",                         meta: "Pandit Dindayal Upadhyay Auditorium", date: "Sat, 30 Jan", price: "₹599 onwards", hot: "Music", url: "https://in.bookmyshow.com/explore/events-ahmedabad" },
-    { img: "img/ev_karunesh.jpg", name: "Karunesh Talwar: Mamooli Mota",    meta: "HK Hall",                             date: "Sat, 30 Jan", price: "₹599 onwards", hot: "Comedy", url: "https://in.bookmyshow.com/explore/events-ahmedabad" },
-    { img: "img/ev_vipul.jpg",    name: "Vipul Goyal Unleashed",            meta: "Devgn CineX",                         date: "Sun, 3 Jan",  hot: "Comedy", url: "https://in.bookmyshow.com/explore/events-ahmedabad" },
-    { img: "img/ev_kanan.jpg",    name: "Kanan Gill: Not This Again",       meta: "Pandit Dindayal Upadhyay Auditorium", date: "Fri, 12 Feb", hot: "Comedy", url: "https://in.bookmyshow.com/explore/events-ahmedabad" },
-    { img: "img/ev_gaurav.jpg",   name: "Gaurav Gupta Live",                meta: "HK Hall",                             date: "Sun, 14 Mar", price: "₹999 onwards", hot: "Comedy", url: "https://in.bookmyshow.com/explore/events-ahmedabad" }
+  events: [   // BookMyShow Ahmedabad events, checked 21 Dec 2026
+    { img: "img/ev_rahman.jpg",    name: "A.R. Rahman: The Wonderment Tour", meta: "Gift City, Ahmedabad",          date: "Sat, 27 Mar", price: "₹799 onwards",   hot: "Concert", url: "https://in.bookmyshow.com/events/ar-rahman-the-wonderment-tour-live-ahmedabad/ET00515069" },
+    { img: "img/ev_garrix.jpg",    name: "Sunburn Arena ft. Martin Garrix",  meta: "Savanna Party Lawn",            date: "Wed, 10 Mar", price: "₹1,750 onwards", hot: "Concert", url: "https://in.bookmyshow.com/events/sunburn-arena-ft-martin-garrix-ahmedabad/et8ve140s8" },
+    { img: "img/ev_anandam.jpg",   name: "Anandam ft. Shankar Mahadevan, Shaan & Bhoomi", meta: "Savanna Party Lawn", date: "Sun, 27 Dec", price: "₹1,499 onwards", hot: "Concert", url: "https://in.bookmyshow.com/events/anandam-the-heartbeat-of-india/et92wj0fi0" },
+    { img: "img/ev_shivoham.jpg",  name: "Shivoham ft. Hansraj Raghuwanshi", meta: "Devotional music night",        date: "Sat, 6 Feb",  price: "₹1,099 onwards", hot: "Music", url: "https://in.bookmyshow.com/events/shivoham-ft-hansraj-raghuwanshi-by-one-life/etvi470398" },
+    { img: "img/ev_parthoza.jpg",  name: "Parth Oza at Hungrito Food Fest",  meta: "Vivenza by Gopi · live music + food", date: "Tue, 29 Dec", price: "₹299 onwards", hot: "Live music", url: "https://in.bookmyshow.com/events/parth-oza-at-hungrito-food-fest-9-0/et18h1c2bo" },
+    { img: "img/ev_kalki.jpg",     name: "Kal Ki Chinta Nahi Karta ft. Ravi Gupta", meta: "Pandit Dindayal Upadhyay Auditorium", date: "Sat, 6 Mar", price: "₹999 onwards", hot: "Comedy", url: "https://in.bookmyshow.com/events/kal-ki-chinta-nahi-karta-ft-ravi-gupta/ET00329412" },
+    { img: "img/ev_andha.jpg",     name: "Andha Pyaar ft. Vivek Samtani & Kaustubh Aggarwal", meta: "HK Hall",       date: "Sun, 3 Jan",  price: "₹599 onwards",   hot: "Comedy", url: "https://in.bookmyshow.com/events/andha-pyaar-ft-vivek-samtani-kaustubh-aggarwal/ET00522510" },
+    { img: "img/ev_crazzy.jpg",    name: "Ahmedabad Crazzy Comedy Show",     meta: "Sproute Cafe",                  date: "From Mon, 21 Dec", price: "₹149 onwards", hot: "Comedy", url: "https://in.bookmyshow.com/events/ahmedabad-regular-comedy-show/ET00523492" }
   ],
-  newyear: [   // BookMyShow "New Year parties in Ahmedabad", all on Thu 31 Dec
-    { img: "img/ny_sunburn.jpg",   name: "Sunburn Reload NYE",            meta: "Venue to be announced",           date: "Thu, 31 Dec", price: "₹699 onwards",   hot: "Party", url: "https://in.bookmyshow.com/events/sunburn-nye/et7w0oj3nu" },
-    { img: "img/ny_virasat.jpg",   name: "Virasat: New Year Casino Night", meta: "Saket 4",                         date: "Thu, 31 Dec", price: "₹999 onwards",   hot: "Luxury", url: "https://in.bookmyshow.com/events/virasat-the-luxury-event/et5552246u" },
-    { img: "img/ny_starry.jpg",    name: "Starry Nights NYE: Galaxy Edition", meta: "Starry Nights Rooftop Cafe",   date: "Thu, 31 Dec", price: "₹799 onwards",   hot: "Rooftop", url: "https://in.bookmyshow.com/events/starry-nights-nye-galaxy-edition/etf8288a3k" },
-    { img: "img/ny_midnight.jpg",  name: "Midnight New Year Party",       meta: "Uday Green Party Plot · Dinner",  date: "Thu, 31 Dec", price: "₹499 onwards",   hot: "Dinner", url: "https://in.bookmyshow.com/events/midnight-new-year-2026/etj9016949" },
-    { img: "img/ny_rajgadhvi.jpg", name: "Raj Gadhvi at Hungrito Food Fest", meta: "Vivenza by Gopi",              date: "Thu, 31 Dec", price: "₹499 onwards",   hot: "Live music", url: "https://in.bookmyshow.com/events/raj-gadhvi-at-hungrito-food-fest-9-0/et0c05ghtj" },
-    { img: "img/ny_rizzverse.jpg", name: "Rizzverse New Year Fest",       meta: "Vrundavan Premium Lawn · fireworks", date: "Thu, 31 Dec", price: "₹499 onwards", hot: "Party", url: "https://in.bookmyshow.com/events/rizzverse-2026/etf598enz3" },
-    { img: "img/ny_divine.jpg",    name: "Divine Food Festival 2027",     meta: "Hare Krishna Mandir, Bhadaj · Dinner", date: "Thu, 31 Dec", price: "₹1,500 onwards", hot: "Peaceful", url: "https://in.bookmyshow.com/events/divine-food-festival-2027/ete72yd430" }
+  newyear: [   // BookMyShow "New Year parties in Ahmedabad", checked 21 Dec 2026, all on Thu 31 Dec
+    { img: "img/ny_sunburn.jpg",      name: "Sunburn NYE",                     meta: "Venue to be announced",          date: "Thu, 31 Dec", price: "₹699 onwards", hot: "Party", url: "https://in.bookmyshow.com/events/sunburn-nye/et7w0oj3nu" },
+    { img: "img/ny_tomorrowland.jpg", name: "Tomorowland New Year Party",      meta: "Palm Greens Club & Resort",      date: "Thu, 31 Dec", price: "₹499 onwards", hot: "Party", url: "https://in.bookmyshow.com/events/tomorowland-2023/ET00375145" },
+    { img: "img/ny_iconic.jpg",       name: "The Iconic Night: New Year's Eve", meta: "Headliner: Kabir",              date: "Thu, 31 Dec", price: "₹499 onwards", hot: "Party", url: "https://in.bookmyshow.com/events/the-iconic-night-new-year-s-eve/et3v7v7l1b" },
+    { img: "img/ny_hff.jpg",          name: "NYE 2027 at Hungrito Food Fest",  meta: "DJ Dhaval, Raj Gadhvi & The Grand Keys", date: "Thu, 31 Dec", price: "₹499 onwards", hot: "Live music", url: "https://in.bookmyshow.com/events/nye-2027-at-hff-9-0-ft-dj-dhaval-raj-gadhvi/et0j13jph7" },
+    { img: "img/ny_rhapsody.jpg",     name: "Midnight Rhapsody ft. DJ Nihar",  meta: "Renaissance Ahmedabad",          date: "Thu, 31 Dec", price: "₹999 onwards", hot: "Luxury", url: "https://in.bookmyshow.com/events/midnight-rhapsody/et5huuf5xt" }
   ],
   shopping: [
     { art: "🧣", row: "🧤☕🕯️", bg: "linear-gradient(160deg,#7b1e2b,#e76f51)", name: "Cozy Winter",     line: "Shawls, socks and warm comfort",    q: "winter shawl women" },
@@ -687,10 +726,6 @@ const CONFIG = {
     { art: "💆‍♀️", row: "🧴🌹🛀", bg: "linear-gradient(160deg,#590d22,#ff8fab)", name: "Self-care",       line: "Spa sets for a well-earned break",  q: "spa gift set women" },
     { art: "🍵", row: "☕🍪🫖", bg: "linear-gradient(160deg,#3d2c1e,#c08552)", name: "Tea & Coffee",    line: "Fancy brews for your desk",          q: "premium tea gift box" }
   ],
-  chocolates: [
-    { name: "Soklet Filter Kaapi", note: "from India's only tree-to-bar maker, grown in the Anamalai hills, Tamil Nadu" },
-    { name: "Paul & Mike", note: "farm-to-bar chocolate from Kochi, Kerala" }
-  ]
 };
 
 /* ---------- GSAP (with a do-nothing fallback so the page still works if the CDN is blocked) ---------- */
@@ -723,7 +758,7 @@ for (let i = 0; i < 22; i++) $("lights").append(el("span", "bulb"));
 for (let i = 0; i < 45; i++) { const s = el("i", "star"); s.style.left = Math.random() * 100 + "vw"; s.style.top = Math.random() * 55 + "vh"; s.style.animationDelay = Math.random() * 2.4 + "s"; $("stars").append(s); }
 if (CONFIG.recipient) { $("hello").innerHTML = "Ho Ho Ho,<br>" + CONFIG.recipient.replace(/[<>&]/g, "") + "!"; }
 $("message").textContent = CONFIG.message;
-$("senderName").textContent = CONFIG.sender + " ❤️";
+$("senderName").textContent = CONFIG.sender;
 
 /* ================= SANTA ================= */
 const santa = $("santa"), say = $("say");
@@ -779,8 +814,9 @@ function go(id) {
   if (id !== curScreen && !reduce) gsap.fromTo("#wipe", { x: 0, xPercent: 0, visibility: "visible" }, { xPercent: 125, duration: .6, ease: "power3.in", overwrite: true, onComplete: () => gsap.set("#wipe", { visibility: "hidden" }) });
   if (id !== curScreen) sfx("whoosh", .22);
   curScreen = id; window.__screen = id;
-  $("moon").style.display = ["intro", "g2", "gift", "final"].includes(id) ? "" : "none";
+  $("moon").style.display = ["intro", "g2", "gift"].includes(id) ? "" : "none";
   if (window.World && World.ready) World.goto(id);
+  playTrack(SCREEN_TRACK[id]);
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   $(id).classList.add("active");
   $(id).scrollTop = 0;
@@ -927,7 +963,7 @@ addEventListener("devicemotion", e => {
 });
 const touchFirst = matchMedia("(hover: none)").matches;
 function flyItems() {
-  ["🎬", "🛍️", "🍫"].forEach((e, i) => {
+  ["🎬", "🛍️", "📜"].forEach((e, i) => {
     const s = el("div", "flyitem", e); s.style.left = innerWidth / 2 - 27 + "px"; s.style.top = innerHeight * .5 + "px"; document.body.append(s);
     gsap.to(s, { x: (i - 1) * innerWidth * .28, y: -innerHeight * .26, rotation: (i - 1) * 25, duration: 1.1, ease: "power2.out", delay: .1 + i * .12 });
     gsap.to(s, { opacity: 0, scale: 1.4, duration: .5, delay: 2.4, onComplete: () => s.remove() });
@@ -1011,7 +1047,7 @@ async function openGift2D() {
 $("toHub").addEventListener("click", () => go("hub"));
 
 /* ================= HUB ================= */
-const TILE_NAMES = { movie: "the Movie / Show card 🎬", shop: "the Shopping Spree 🛍️", choc: "the Rare Chocolates 🍫" };
+const TILE_NAMES = { movie: "the Movie / Show card 🎬", shop: "the Shopping Spree 🛍️", choc: "the Story of HR 📜" };
 function refreshHub() {
   const keys = ["movie", "shop", "choc"], done = keys.filter(k => state[k]), n = done.length, all = n === 3;
   keys.forEach(k => { const t = $("t-" + k); t.classList.toggle("opened", !!state[k]); t.querySelector(".badge").textContent = state[k] ? "✅ OPENED" : "NEW"; });
@@ -1051,6 +1087,8 @@ function posterSlide(it, kind) {
   if (it.hot) chips.append(el("span", "chip hot", it.hot));
   chips.append(el("span", "chip", "📅 " + it.date));
   if (it.price) chips.append(el("span", "chip", it.price));
+  const priceNum = it.price ? parseInt(it.price.replace(/[^\d]/g, ""), 10) : 0;
+  if (it.covered || (priceNum && priceNum <= 500)) chips.append(el("span", "chip hot", "Covered by your card ✅"));
   const btn = el("button", "btn gold", kind === "film" ? "Pick this movie 🎟️" : "Pick this show 🎟️");
   btn.addEventListener("click", () => pickShow(it, kind));
   s.append(bg, img, el("h3", null, it.name), el("div", "meta", it.meta), chips, btn);
@@ -1145,229 +1183,173 @@ function scratch(card) {
 }
 
 /* ================= CHOCOLATE STORY ================= */
-for (let i = 0; i < 12; i++) $("chocbar").append(el("i"));
-/* ---------- Coco, the cocoa bean (built per scene so GSAP can move his arms, eyes and body) ---------- */
-const cocoG = (id, x, y, s = 1, col = "#8b4a22", extra = "") => `<g transform="translate(${x} ${y}) scale(${s})"><g id="${id}"><g class="cb">
-  <path class="lg" d="M-9 26 l-5 14 M9 26 l5 14" stroke="#3b1a08" stroke-width="4" stroke-linecap="round"/>
-  <path class="aL" d="M-20 4 l-13 -9" stroke="#3b1a08" stroke-width="4" stroke-linecap="round"/>
-  <path class="aR" d="M20 4 l13 -9" stroke="#3b1a08" stroke-width="4" stroke-linecap="round"/>
-  <ellipse class="bd" cx="0" cy="0" rx="22" ry="30" fill="${col}"/>
-  <ellipse cx="-8" cy="-12" rx="6" ry="10" fill="#fff" opacity=".2"/>
-  <path d="M0 -28 q6 28 0 56" stroke="#000" stroke-opacity=".15" stroke-width="2" fill="none"/>
-  <g class="ey"><circle cx="-8" cy="-4" r="5.5" fill="#fff"/><circle cx="8" cy="-4" r="5.5" fill="#fff"/><circle cx="-7" cy="-3" r="2.8" fill="#1d1d1d"/><circle cx="9" cy="-3" r="2.8" fill="#1d1d1d"/></g>
-  <circle cx="-13" cy="7" r="3.5" fill="#ff8fab" opacity=".7"/><circle cx="13" cy="7" r="3.5" fill="#ff8fab" opacity=".7"/>
-  <path class="mo" d="M-7 9 q7 8 14 0" stroke="#1d1d1d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-  ${extra}</g></g></g>`;
-const bub = (id, x, y, text, w = 130) => `<g transform="translate(${x} ${y})"><g id="${id}" opacity="0"><g class="bb">
-  <rect x="${-w / 2}" y="-20" width="${w}" height="32" rx="14" fill="#fff"/><path d="M-6 11 l6 10 l6 -10z" fill="#fff"/>
-  <text x="0" y="1" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2b2d42">${text}</text></g></g></g>`;
-const SHADES = `<g><rect x="-17" y="-10" width="14" height="9" rx="3" fill="#111"/><rect x="3" y="-10" width="14" height="9" rx="3" fill="#111"/><path d="M-3 -6 h6" stroke="#111" stroke-width="2"/></g>`;
-const HAT = `<g><path d="M-20 -24 q14 -30 40 -8 l8 14 -6 4 q-16 -14 -42 -2z" fill="#d62839"/><circle cx="30" cy="-12" r="5" fill="#fff"/><rect x="-22" y="-28" width="44" height="9" rx="4.5" fill="#fff"/></g>`;
-const CHEF = `<g><rect x="-14" y="-44" width="28" height="16" fill="#fff"/><circle cx="-10" cy="-46" r="9" fill="#fff"/><circle cx="0" cy="-50" r="10" fill="#fff"/><circle cx="10" cy="-46" r="9" fill="#fff"/></g>`;
+/* ---------- Surprise #3: The Story of HR, from factory floors to AI (facts checked 21 Dec 2026) ---------- */
 const q = (root, sel) => root.querySelector(sel), qa = (root, sel) => root.querySelectorAll(sel);
-const pop = (tl, b, at) => tl.fromTo(b, { opacity: 0, scale: 0, transformOrigin: "50% 100%" }, { opacity: 1, scale: 1, duration: .45, ease: "back.out(2.6)" }, at);
-const blink = root => gsap.timeline({ repeat: -1, repeatDelay: 2 }).to(qa(root, ".ey"), { scaleY: .1, transformOrigin: "50% 50%", duration: .07 }).to(qa(root, ".ey"), { scaleY: 1, duration: .07 });
-const stars = n => Array.from({ length: n }, (_, i) => `<circle cx="${(i * 73) % 350 + 5}" cy="${(i * 41) % 140 + 8}" r="${i % 3 ? 1.4 : 2.4}" fill="#fff" class="st"/>`).join("");
-
-const JOURNEY = [
-  { bg: "linear-gradient(180deg,#56cfe1,#b7e4c7 55%,#2d6a4f)", title: "Once upon a time…",
-    text: "…deep in a tropical rainforest, a little cocoa bean named Coco was snoozing inside a golden pod. Then one morning… POP! 🎉",
-    fact: "Did you know? Cocoa trees only grow in a thin belt near the equator.",
-    svg: `<svg viewBox="0 0 360 300"><circle id="sun1" cx="300" cy="60" r="28" fill="#ffd23f"/>
-      <path d="M0 232 Q90 175 180 218 T360 205 V300 H0Z" fill="#52b788"/><path d="M0 262 Q120 225 240 258 T360 252 V300 H0Z" fill="#2d6a4f"/>
-      <rect x="160" y="105" width="24" height="150" rx="7" fill="#7f4f24"/>
-      <circle cx="138" cy="92" r="54" fill="#2d6a4f"/><circle cx="200" cy="76" r="60" fill="#40916c"/><circle cx="238" cy="118" r="42" fill="#2d6a4f"/><circle cx="108" cy="134" r="36" fill="#40916c"/>
-      <ellipse cx="132" cy="150" rx="11" ry="20" fill="#e9a23b"/><ellipse cx="248" cy="150" rx="10" ry="18" fill="#d4772c"/>
-      <g id="pod"><ellipse cx="205" cy="170" rx="17" ry="29" fill="#f4a020"/><path d="M205 143 v54" stroke="#c46f11" stroke-width="2"/></g>
-      <path id="podL" d="M205 143 q-19 4 -17 27 q2 25 17 29z" fill="#f4a020" opacity="0"/><path id="podR" d="M205 143 q19 4 17 27 q-2 25 -17 29z" fill="#f4a020" opacity="0"/>
-      ${cocoG("c1", 205, 172, .9, "#d9a57a")}
-      <text id="bird" x="-40" y="70" font-size="30">🦜</text>
-      ${bub("b1", 205, 162, "Hello, world! 👋", 128)}
-    </svg>`,
+const E = (x, y, size, emo, cls = "") => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" class="${cls}">${emo}</text>`;
+const T = (x, y, size, txt, cls = "", fill = "#fff", weight = 800) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="middle" class="${cls}" font-family="Poppins, sans-serif">${txt}</text>`;
+const ground = c => `<rect x="0" y="250" width="360" height="50" fill="${c}" opacity=".35"/>`;
+const tween = (tl, t, from, to, set, dur = 1.6) => { const o = { v: from }; tl.to(o, { v: to, duration: dur, ease: "power2.out", onUpdate: () => set(o.v) }, t); };
+const HR_STORY = [
+  { year: "1813", bg: "linear-gradient(180deg,#3a2a4d,#7a5a3a)", title: "The kind mill owner",
+    text: "In New Lanark, Scotland, cotton-mill owner Robert Owen tried something radical for his time: shorter working hours, decent homes and schooling for children instead of work on the factory floor. In 1813 he wrote that treating workers well makes a business better, the idea HR still lives by.",
+    fact: "In 1816 Owen opened a school for his workers' children at New Lanark, one of the first infant schools in Britain.",
+    svg: `<svg viewBox="0 0 360 300">${ground("#2b1d12")}
+      ${E(90, 235, 96, "🏭")}<circle class="puff" cx="72" cy="120" r="10" fill="#ddd"/><circle class="puff" cx="72" cy="120" r="10" fill="#ddd"/><circle class="puff" cx="72" cy="120" r="10" fill="#ddd"/>
+      ${E(285, 238, 86, "🏫")}${E(150, 246, 30, "👧", "kid")}${E(180, 246, 30, "👦", "kid")}${E(210, 246, 28, "📚", "kid")}
+      ${E(300, 70, 34, "☀️", "sun")}</svg>`,
     anim(r, tl) {
-      const c = q(r, "#c1");
-      gsap.set(c, { scale: 0, x: 0, y: 0 }); gsap.set([q(r, "#podL"), q(r, "#podR")], { opacity: 0, x: 0, y: 0, rotation: 0 }); gsap.set(q(r, "#pod"), { opacity: 1, rotation: 0 });
-      tl.from(q(r, "#sun1"), { y: 70, duration: 1.6, ease: "power2.out" }, 0)
-        .to(q(r, "#pod"), { rotation: 12, transformOrigin: "50% 0%", duration: .09, repeat: 9, yoyo: true }, .4)
-        .set(q(r, "#pod"), { opacity: 0 }, 1.3).set([q(r, "#podL"), q(r, "#podR")], { opacity: 1 }, 1.3)
-        .to(q(r, "#podL"), { x: -40, y: 90, rotation: -100, transformOrigin: "100% 0%", duration: .9, ease: "power2.in" }, 1.3)
-        .to(q(r, "#podR"), { x: 40, y: 90, rotation: 100, transformOrigin: "0% 0%", duration: .9, ease: "power2.in" }, 1.3)
-        .to(c, { scale: .9, duration: .01 }, 1.3)
-        .to(c, { y: -90, rotation: 360, duration: .55, ease: "power2.out" }, 1.3)
-        .to(c, { y: 62, x: -30, rotation: 720, duration: .5, ease: "power2.in" }, 1.85)
-        .to(q(c, ".cb"), { scaleY: .6, scaleX: 1.35, transformOrigin: "50% 100%", duration: .1 }, 2.35)
-        .to(q(c, ".cb"), { scaleY: 1, scaleX: 1, duration: .8, ease: "elastic.out(1.2, .3)" }, 2.45)
-        .to(q(c, ".aR"), { rotation: -50, transformOrigin: "0% 100%", duration: .2, repeat: 7, yoyo: true }, 2.8)
-        .set(q(r, "#b1"), { x: -30, y: 8 }, 2.6);
-      pop(tl, q(r, "#b1"), 2.8);
-      tl.to(q(r, "#bird"), { x: 440, y: -20, duration: 4, ease: "none" }, .2);
-      return [blink(r)];
+      tl.fromTo(qa(r, ".puff"), { y: 0, opacity: .8, scale: .6, transformOrigin: "50% 50%" }, { y: -90, x: 20, opacity: 0, scale: 2.2, duration: 2.4, repeat: -1, stagger: .8, ease: "power1.out" }, 0)
+        .fromTo(qa(r, ".kid"), { x: -40, opacity: 0 }, { x: 40, opacity: 1, duration: 2.2, stagger: .25, ease: "power1.inOut" }, .3)
+        .to(qa(r, ".kid"), { y: -6, duration: .25, repeat: 9, yoyo: true, stagger: .1 }, .3)
+        .fromTo(q(r, ".sun"), { rotation: 0, transformOrigin: "50% 50%" }, { rotation: 360, duration: 12, repeat: -1, ease: "none" }, 0);
     } },
-  { bg: "linear-gradient(180deg,#ffb703,#fb8500)", title: "Sunbathing week ☀️",
-    text: "Coco and friends sunbathed on banana leaves for a whole week, sipping coconut water. Day by day, Coco turned a gorgeous chocolate brown.",
-    fact: "True story: cocoa beans are fermented and sun-dried for about a week.",
-    svg: `<svg viewBox="0 0 360 300"><g id="rays2">${Array.from({ length: 12 }, (_, i) => `<rect x="287" y="0" width="6" height="30" rx="3" fill="#fff3b0" transform="rotate(${i * 30} 290 70)"/>`).join("")}</g>
-      <circle cx="290" cy="70" r="32" fill="#ffe066"/>
-      <ellipse cx="170" cy="242" rx="155" ry="34" fill="#2d6a4f"/><path d="M25 242 Q170 202 315 242" stroke="#52b788" stroke-width="4" fill="none"/>
-      <g transform="rotate(-78 160 212)">${cocoG("c2", 160, 205, 1, "#e3b78c", SHADES)}</g>
-      ${cocoG("f2a", 245, 214, .55, "#a9744f")}${cocoG("f2b", 75, 218, .5, "#b5835a")}
-      <text id="nut" x="200" y="196" font-size="30">🥥</text><text x="30" y="80" font-size="34">🌴</text>
-      ${bub("b2", 150, 150, "Do I look tanned yet? 😎", 178)}
-    </svg>`,
+  { year: "1913–1914", bg: "linear-gradient(180deg,#1d3557,#457b9d)", title: "Welfare officers & the $5 day",
+    text: "Factories began hiring 'welfare officers' to look after workers' health, safety and wellbeing. In 1913 they formed their first professional association in the UK, the ancestor of today's CIPD. In January 1914 Henry Ford doubled pay to $5 a day to stop workers quitting his assembly line.",
+    fact: "That small 1913 association of welfare workers grew into the CIPD, one of the world's largest HR bodies today.",
+    svg: `<svg viewBox="0 0 360 300">${ground("#0b2545")}
+      ${E(95, 230, 84, "👩‍⚕️", "officer")}${E(150, 170, 34, "📋", "clip")}
+      ${E(260, 238, 74, "🚗", "car")}
+      ${E(220, 110, 34, "💵", "cash")}${E(270, 90, 34, "💵", "cash")}${E(310, 125, 34, "💵", "cash")}
+      ${T(265, 60, 30, "$5 / day", "five", "#ffd166")}</svg>`,
     anim(r, tl) {
-      tl.to(q(r, "#rays2"), { rotation: 360, svgOrigin: "290 70", duration: 10, ease: "none", repeat: -1 }, 0)
-        .fromTo(q(r, "#c2 .bd"), { fill: "#e3b78c" }, { fill: "#6b3410", duration: 4.5, ease: "power1.inOut" }, .3)
-        .fromTo(q(r, "#nut"), { rotation: -10, transformOrigin: "50% 100%" }, { rotation: 10, duration: .6, repeat: 6, yoyo: true }, 0)
-        .to([q(r, "#f2a"), q(r, "#f2b")], { y: "-=10", duration: .4, repeat: 7, yoyo: true, stagger: .2 }, .2);
-      pop(tl, q(r, "#b2"), 1.5);
-      return [blink(r)];
+      tl.fromTo(q(r, ".officer"), { x: -80, opacity: 0 }, { x: 0, opacity: 1, duration: .8, ease: "back.out(1.6)" }, 0)
+        .fromTo(q(r, ".clip"), { rotation: -20, opacity: 0, transformOrigin: "50% 100%" }, { rotation: 8, opacity: 1, duration: .6, ease: "back.out(2)" }, .6)
+        .fromTo(q(r, ".car"), { x: 160 }, { x: 0, duration: 1.4, ease: "power3.out" }, .4)
+        .fromTo(q(r, ".five"), { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: .6, ease: "back.out(3)" }, 1.4)
+        .fromTo(qa(r, ".cash"), { y: -120, rotation: -30, opacity: 0, transformOrigin: "50% 50%" }, { y: 0, rotation: 15, opacity: 1, duration: 1.4, stagger: .2, ease: "bounce.out" }, 1.6);
     } },
-  { bg: "linear-gradient(180deg,#48cae4,#0077b6)", title: "Off to Belgium! 🚢",
-    text: "Then Coco sailed across the ocean to Belgium, the chocolate capital of the world. It was a long trip…",
-    fact: "Belgium has been world-famous for its chocolate for over 100 years.",
-    svg: `<svg viewBox="0 0 360 300"><text id="gull" x="-30" y="60" font-size="26">🕊️</text>
-      <g id="ship"><path d="M100 200 h170 l-24 40 h-122z" fill="#8d0801"/><rect x="180" y="110" width="6" height="92" fill="#5c3412"/>
-        <path d="M186 116 q50 30 0 76z" fill="#fff"/><rect x="186" y="96" width="9" height="14" fill="#000"/><rect x="195" y="96" width="9" height="14" fill="#fdda24"/><rect x="204" y="96" width="9" height="14" fill="#ef3340"/>
-        ${cocoG("c3", 140, 168, .7, "#6b3410")}</g>
-      <g id="w1"><path d="M-40 230 Q-10 215 20 230 T80 230 T140 230 T200 230 T260 230 T320 230 T380 230 T440 230 V300 H-40Z" fill="#0096c7"/></g>
-      <g id="w2"><path d="M-40 250 Q-10 238 20 250 T80 250 T140 250 T200 250 T260 250 T320 250 T380 250 T440 250 V300 H-40Z" fill="#023e8a"/></g>
-      ${bub("b3a", 140, 130, "Are we there yet? 🥺", 160)}${bub("b3b", 140, 130, "Bonjour, Belgium! 🇧🇪", 170)}
-    </svg>`,
+  { year: "1924–1932", bg: "linear-gradient(180deg,#2d1e5c,#6a4c93)", title: "The Hawthorne discovery",
+    text: "At Western Electric's Hawthorne Works near Chicago, researchers including Elton Mayo changed lighting, breaks and hours, and output kept rising whatever they changed. The surprise: people worked better because someone paid attention and listened. Management had discovered the 'human' in human resources.",
+    fact: "This launched the 'human relations' movement: motivation, teamwork and listening matter as much as pay.",
+    svg: `<svg viewBox="0 0 360 300">${ground("#1a103d")}
+      ${E(80, 100, 64, "💡", "bulb")}<circle class="glow" cx="80" cy="80" r="40" fill="#ffd166" opacity=".25"/>
+      ${E(70, 240, 50, "👷")}${E(120, 240, 50, "👩‍🏭")}
+      ${[0, 1, 2, 3, 4].map(i => `<rect class="bar" x="${190 + i * 30}" y="${240 - (40 + i * 32)}" width="22" height="${40 + i * 32}" rx="4" fill="${i === 4 ? "#7cf5c8" : "#9b8cff"}"/>`).join("")}
+      ${T(260, 50, 15, "OUTPUT KEEPS RISING", "lbl", "#7cf5c8")}${E(330, 75, 30, "📈", "lbl")}</svg>`,
     anim(r, tl) {
-      tl.to(q(r, "#w1"), { x: -60, duration: 1.6, ease: "none", repeat: -1 }, 0).to(q(r, "#w2"), { x: 60, duration: 1.2, ease: "none", repeat: -1 }, 0)
-        .fromTo(q(r, "#ship"), { rotation: -4, y: 0, svgOrigin: "185 220" }, { rotation: 4, y: 6, duration: 1, repeat: -1, yoyo: true, ease: "sine.inOut" }, 0)
-        .to(q(r, "#gull"), { x: 420, y: 30, duration: 5, ease: "none" }, .3)
-        .to(q(r, "#c3 .aR"), { rotation: -50, transformOrigin: "0% 100%", duration: .25, repeat: 9, yoyo: true }, 3);
-      pop(tl, q(r, "#b3a"), .8); tl.to(q(r, "#b3a"), { opacity: 0, duration: .3 }, 2.6); pop(tl, q(r, "#b3b"), 3);
-      return [blink(r)];
+      tl.fromTo(q(r, ".glow"), { scale: .6, opacity: .1, transformOrigin: "50% 50%" }, { scale: 1.4, opacity: .4, duration: .8, repeat: -1, yoyo: true }, 0)
+        .fromTo(qa(r, ".bar"), { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: .6, stagger: .3, ease: "back.out(1.8)" }, .4)
+        .fromTo(qa(r, ".lbl"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .6 }, 2);
     } },
-  { bg: "linear-gradient(180deg,#6a040f,#d00000)", title: "The Brussels roaster 🔥",
-    text: "In a little Brussels workshop, Coco went round and round in a hot roaster, until the whole street smelled like warm brownies.",
-    fact: "Roasting at about 120–140 °C creates chocolate's famous flavour.",
+  { year: "1947–1948", bg: "linear-gradient(180deg,#0f3d3e,#2a9d8f)", title: "Laws, and a new profession",
+    text: "Newly independent India passed the Industrial Disputes Act in 1947 and the Factories Act in 1948, setting rules for working hours, safety and fair treatment. In the US in 1948, personnel managers founded ASPA, today's SHRM. Looking after people had become a real profession: the 'personnel department'.",
+    fact: "ASPA was founded on 21 November 1948 and was renamed SHRM, the Society for Human Resource Management, in 1989.",
+    svg: `<svg viewBox="0 0 360 300">${ground("#06292a")}
+      ${E(100, 200, 110, "📜", "scroll")}${E(100, 120, 40, "🇮🇳", "flag")}
+      ${E(255, 205, 96, "⚖️", "scale")}
+      ${T(100, 270, 14, "Factories Act · 1948", "lbl2")}${T(255, 270, 14, "ASPA → SHRM", "lbl2")}</svg>`,
+    anim(r, tl) {
+      tl.fromTo(q(r, ".scroll"), { scaleY: .1, transformOrigin: "50% 0%" }, { scaleY: 1, duration: .9, ease: "power3.out" }, 0)
+        .fromTo(q(r, ".flag"), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .6 }, .7)
+        .fromTo(q(r, ".scale"), { rotation: -14, transformOrigin: "50% 15%" }, { rotation: 14, duration: 1.4, repeat: -1, yoyo: true, ease: "sine.inOut" }, .4)
+        .fromTo(qa(r, ".lbl2"), { opacity: 0 }, { opacity: 1, duration: .6, stagger: .3 }, 1.2);
+    } },
+  { year: "1980s–1997", bg: "linear-gradient(180deg,#3d0e3d,#9d4edd)", title: "From 'personnel' to people strategy",
+    text: "'Personnel' grew into Human Resource Management: not just payroll and files, but hiring strategy, culture, careers and leadership. In 1997 Dave Ulrich's book 'Human Resource Champions' made the case for HR as a strategic partner to the business, and HR took its seat at the leadership table.",
+    fact: "The 'HR Business Partner' role found in most large companies today grew out of Ulrich's model.",
+    svg: `<svg viewBox="0 0 360 300">${ground("#24072a")}
+      <rect x="70" y="150" width="220" height="16" rx="8" fill="#c77dff" opacity=".6"/>
+      ${E(110, 140, 44, "🧑‍💼", "seat")}${E(180, 140, 44, "👩‍💼", "seat")}${E(250, 140, 44, "🧑‍💼", "seat")}
+      ${E(180, 95, 34, "🤝", "hand")}${E(180, 230, 50, "♟️", "chess")}
+      ${T(180, 280, 14, "HR at the leadership table", "lbl3", "#e0aaff")}</svg>`,
+    anim(r, tl) {
+      tl.fromTo(qa(r, ".seat"), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .6, stagger: .25, ease: "back.out(2)" }, 0)
+        .fromTo(q(r, ".hand"), { scale: 0, transformOrigin: "50% 50%" }, { scale: 1.2, duration: .5, ease: "back.out(3)" }, 1)
+        .to(q(r, ".hand"), { scale: 1, duration: .3 }, 1.5)
+        .fromTo(q(r, ".chess"), { rotation: -10, transformOrigin: "50% 100%" }, { rotation: 10, duration: 1.2, repeat: -1, yoyo: true, ease: "sine.inOut" }, .5)
+        .fromTo(q(r, ".lbl3"), { opacity: 0 }, { opacity: 1, duration: .6 }, 1.6);
+    } },
+  { year: "1968–2000", bg: "linear-gradient(180deg,#03045e,#0077b6)", title: "India's IT boom",
+    text: "TCS was founded in 1968, Infosys in 1981 and NASSCOM in 1988. Then the Y2K rush made India the world's software partner. HR suddenly had to hire thousands of fresh engineers from campuses every year, train them and keep them, and stock options turned many employees into owners.",
+    fact: "Campus hiring, mass training and employee stock options became signature HR practices of Indian IT.",
+    svg: `<svg viewBox="0 0 360 300">${ground("#011638")}
+      ${T(180, 60, 46, "Y2K", "y2k", "#4dc3ff")}
+      ${[0, 1, 2, 3, 4, 5].map(i => E(55 + i * 50, 190, 40, "💻", "pc")).join("")}
+      ${[0, 1, 2, 3, 4, 5].map(i => E(55 + i * 50, 245, 36, "🎓", "grad")).join("")}
+      ${T(180, 110, 14, "TCS 1968 · Infosys 1981 · NASSCOM 1988", "lbl4", "#cfe8ff", 700)}</svg>`,
+    anim(r, tl) {
+      tl.fromTo(q(r, ".y2k"), { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: .6, ease: "back.out(3)" }, 0)
+        .to(q(r, ".y2k"), { opacity: .4, duration: .5, repeat: -1, yoyo: true }, .6)
+        .fromTo(qa(r, ".pc"), { y: -60, opacity: 0 }, { y: 0, opacity: 1, duration: .5, stagger: .15, ease: "bounce.out" }, .4)
+        .fromTo(qa(r, ".grad"), { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: .5, stagger: .12 }, 1.2)
+        .fromTo(q(r, ".lbl4"), { opacity: 0 }, { opacity: 1, duration: .6 }, 1);
+    } },
+  { year: "2005", bg: "linear-gradient(180deg,#1b4332,#40916c)", title: "The talent factories",
+    text: "In 2005 Infosys opened its Global Education Centre in Mysore, described as the world's largest corporate training centre, able to train around 15,000 people at a time. Learning and development became an HR superpower: turning fresh graduates into job-ready professionals within months.",
+    fact: "Large Indian IT firms still run months-long foundation programmes for every new graduate they hire.",
+    svg: `<svg viewBox="0 0 360 300">${ground("#081c15")}
+      ${E(180, 150, 90, "🏛️", "campus")}
+      ${[0, 1, 2, 3, 4, 5, 6].map(i => E(45 + i * 45, 240, 30, "🧑‍💻", "trainee")).join("")}
+      ${T(180, 55, 40, "0", "count", "#b7e4c7")}${T(180, 80, 13, "TRAINEES AT ONE TIME", "", "#b7e4c7", 700)}</svg>`,
+    anim(r, tl) {
+      tl.fromTo(q(r, ".campus"), { scale: .6, opacity: 0, transformOrigin: "50% 100%" }, { scale: 1, opacity: 1, duration: .9, ease: "back.out(1.6)" }, 0)
+        .fromTo(qa(r, ".trainee"), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .4, stagger: .12 }, .5);
+      const c = q(r, ".count"); tween(tl, .4, 0, 15000, v => { c.textContent = "~" + Math.round(v).toLocaleString("en-IN"); }, 2);
+    } },
+  { year: "1987–2010s", bg: "linear-gradient(180deg,#240046,#5a189a)", title: "HR goes digital",
+    text: "PeopleSoft (1987) put HR records onto computers. Naukri.com (1997) moved job hunting online in India, LinkedIn (2003) made every professional searchable, and Workday (2005) took HR into the cloud. Payslips, leave and appraisals moved into apps, and HR began making decisions with data.",
+    fact: "Today most employees apply, onboard, claim leave and view payslips without touching a single sheet of paper.",
+    svg: `<svg viewBox="0 0 360 300">${ground("#10002b")}
+      ${E(180, 230, 120, "📱", "phone")}
+      ${E(60, 90, 40, "🗂️", "fly")}${E(300, 80, 40, "📄", "fly")}${E(50, 180, 38, "📊", "fly")}${E(310, 175, 38, "☁️", "fly")}${E(180, 60, 38, "🔍", "fly")}
+      <circle class="ring" cx="180" cy="170" r="40" fill="none" stroke="#c77dff" stroke-width="3" opacity="0"/></svg>`,
+    anim(r, tl) {
+      tl.fromTo(q(r, ".phone"), { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: "back.out(1.6)" }, 0)
+        .fromTo(qa(r, ".fly"), { opacity: 1, scale: 1, transformOrigin: "50% 50%" }, { x: (i, t) => 180 - parseFloat(t.getAttribute("x")), y: (i, t) => 175 - parseFloat(t.getAttribute("y")), scale: .2, opacity: 0, duration: 1, stagger: .35, ease: "power2.in" }, .8)
+        .fromTo(q(r, ".ring"), { scale: .4, opacity: .9, transformOrigin: "50% 50%" }, { scale: 2.4, opacity: 0, duration: .9, repeat: -1, repeatDelay: .4 }, 1.2);
+    } },
+  { year: "2020–2022", bg: "linear-gradient(180deg,#370617,#9d0208)", title: "Work from anywhere & the Great Resignation",
+    text: "In March 2020, almost overnight, India's IT workforce began working from home, and HR moved hiring, onboarding and wellbeing online. Then came the 'Great Resignation': in mid-2022 Infosys reported attrition of 28.4%, more than one in four people leaving in a year. Flexibility, wellbeing and culture became HR's top priorities.",
+    fact: "Attrition is the share of employees who leave in a year. Before the pandemic, Indian IT typically saw roughly 10–20%.",
+    svg: `<svg viewBox="0 0 360 300">${ground("#1a0208")}
+      ${E(85, 200, 90, "🏠", "home")}${E(85, 175, 30, "💻", "home")}
+      <rect x="215" y="80" width="60" height="170" rx="8" fill="rgba(255,255,255,.15)"/>
+      <rect class="att" x="215" y="80" width="60" height="170" rx="8" fill="#ff4d6d"/>
+      ${T(245, 66, 30, "0%", "pct", "#ffd6e0")}${T(245, 275, 13, "ATTRITION · 2022", "", "#ffd6e0", 700)}
+      ${E(320, 240, 34, "🚶", "walk")}</svg>`,
+    anim(r, tl) {
+      tl.fromTo(qa(r, ".home"), { scale: 0, transformOrigin: "50% 100%" }, { scale: 1, duration: .7, stagger: .2, ease: "back.out(2)" }, 0)
+        .fromTo(q(r, ".att"), { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: .284 * 3.2, duration: 1.8, ease: "power2.out" }, .6)
+        .fromTo(q(r, ".walk"), { x: -40, opacity: 0 }, { x: 20, opacity: 1, duration: 1.6, repeat: -1, repeatDelay: .3 }, .6);
+      const p = q(r, ".pct"); tween(tl, .6, 0, 28.4, v => { p.textContent = v.toFixed(1) + "%"; }, 1.8);
+    } },
+  { year: "2025", bg: "linear-gradient(180deg,#001d3d,#003566)", title: "New Labour Codes & the AI era",
+    text: "On 21 November 2025, India's four Labour Codes came into effect, replacing 29 older labour laws with simpler rules on wages, social security, workplace safety and industrial relations. AI now helps HR screen CVs, answer employees' questions and personalise learning, while India's tech industry employs about 5.8 million people.",
+    fact: "The four Codes: Wages · Industrial Relations · Social Security · Occupational Safety, Health & Working Conditions.",
+    svg: `<svg viewBox="0 0 360 300">${ground("#000814")}
+      ${[0, 1, 2, 3].map(i => E(60 + i * 80, 120, 42, "📜", "code")).join("")}
+      ${E(180, 235, 80, "🤖", "bot")}<g class="bubbleAI" opacity="0"><rect x="215" y="160" width="120" height="34" rx="14" fill="#fff"/><text x="275" y="182" font-size="13" font-weight="700" text-anchor="middle" fill="#001d3d" font-family="Poppins">How can I help? 💬</text></g>
+      ${T(180, 60, 34, "0", "mil", "#ffd166")}${T(180, 82, 12, "PEOPLE IN INDIAN TECH (FY25)", "", "#ffe8a3", 700)}</svg>`,
+    anim(r, tl) {
+      tl.fromTo(qa(r, ".code"), { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: .5, stagger: .15, ease: "back.out(2)" }, 0)
+        .to(qa(r, ".code"), { x: (i, t) => 180 - parseFloat(t.getAttribute("x")), scale: .6, transformOrigin: "50% 50%", duration: .8, ease: "power2.inOut" }, 1)
+        .to(qa(r, ".code"), { x: 0, scale: 1, duration: .8, ease: "back.out(1.4)" }, 2.1)
+        .fromTo(q(r, ".bot"), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: "back.out(2)" }, .6)
+        .to(q(r, ".bot"), { y: -8, duration: .6, repeat: -1, yoyo: true, ease: "sine.inOut" }, 1.3)
+        .to(q(r, ".bubbleAI"), { opacity: 1, duration: .4 }, 1.6);
+      const m = q(r, ".mil"); tween(tl, .3, 0, 5.8, v => { m.textContent = v.toFixed(1) + " million"; }, 2);
+    } },
+  { year: "Today", bg: "linear-gradient(180deg,#5a189a,#d62839)", title: "…and then there's you", last: true,
+    text: "For more than 200 years HR has been about one simple idea: when people are cared for, they do their best work. Behind every hire, every celebration and every tough day there is someone in HR making it work. This Christmas, that someone is you. Thank you!",
     svg: `<svg viewBox="0 0 360 300">
-      <g id="drum"><circle cx="180" cy="150" r="80" fill="#495057" stroke="#adb5bd" stroke-width="8"/>${Array.from({ length: 6 }, (_, i) => `<line x1="180" y1="150" x2="180" y2="76" stroke="#6c757d" stroke-width="4" transform="rotate(${i * 60} 180 150)"/>`).join("")}</g>
-      <circle cx="180" cy="150" r="52" fill="#343a40"/>
-      ${cocoG("c4", 180, 150, .75, "#5c2a0e")}
-      <g id="dizzy" opacity="0"><text x="160" y="105" font-size="18">💫</text><text x="190" y="100" font-size="18">⭐</text></g>
-      <path class="fl" d="M140 290 q-12 -30 8 -50 q-2 22 14 26 q4 -18 -2 -32 q26 18 18 56z" fill="#ffba08"/>
-      <path class="fl" d="M195 290 q-12 -34 10 -56 q0 24 14 28 q6 -20 0 -34 q26 22 16 62z" fill="#f48c06"/>
-      ${bub("b4", 255, 70, "Is it hot in here? 🥵", 160)}
-    </svg>`,
+      <polygon class="hrstar" points="${Array.from({ length: 10 }, (_, k) => { const R = k % 2 ? 34 : 82, a = -Math.PI / 2 + k * Math.PI / 5; return (180 + Math.cos(a) * R).toFixed(1) + "," + (175 + Math.sin(a) * R).toFixed(1); }).join(" ")}" fill="#ffd166" stroke="#fff3c4" stroke-width="3" style="filter: drop-shadow(0 0 18px rgba(255,209,102,.8))"/>
+      ${T(180, 188, 30, "YOU", "you", "#5a189a")}
+      ${E(60, 120, 30, "🎄", "orbit")}${E(300, 110, 30, "🎁", "orbit")}${E(70, 250, 30, "🤝", "orbit")}${E(295, 250, 30, "📋", "orbit")}</svg>`,
     anim(r, tl) {
-      tl.to(q(r, "#drum"), { rotation: 360, svgOrigin: "180 150", duration: 1.4, ease: "none", repeat: -1 }, 0)
-        .to(q(r, "#c4"), { rotation: -720, transformOrigin: "50% 50%", duration: 2.4, ease: "power1.inOut" }, 0)
-        .to(qa(r, ".fl"), { scaleY: 1.2, scaleX: .9, transformOrigin: "50% 100%", duration: .15, repeat: -1, yoyo: true, stagger: .07 }, 0)
-        .to(q(r, "#dizzy"), { opacity: 1, duration: .2 }, 2.4)
-        .to(q(r, "#dizzy"), { rotation: 360, transformOrigin: "50% 50%", duration: 1.2, repeat: 4, ease: "none" }, 2.4)
-        .to(q(r, "#c4 .cb"), { rotation: 8, duration: .3, repeat: 7, yoyo: true }, 2.4);
-      pop(tl, q(r, "#b4"), 2.6);
-      return [blink(r)];
-    } },
-  { bg: "linear-gradient(180deg,#f2cc8f,#e07a5f)", title: "The chocolate slide 🛝",
-    text: "Then Coco was ground so fine that he melted into a silky chocolate river, and slid all the way down. WHEEE!",
-    fact: "Ground cocoa nibs turn into a liquid called cocoa mass.",
-    svg: `<svg viewBox="0 0 360 300"><path id="slide5" d="M20 60 C120 70 120 170 220 190 S330 230 350 240" stroke="#7b3f1d" stroke-width="26" fill="none" stroke-linecap="round"/>
-      <path d="M20 60 C120 70 120 170 220 190 S330 230 350 240" stroke="#a0522d" stroke-width="8" fill="none" stroke-linecap="round" opacity=".7"/>
-      <g id="pool"><path d="M180 262 Q230 248 280 262 T380 262 V300 H180Z" fill="#5c2a0e"/></g>
-      <g id="rider">${cocoG("c5", 0, -26, .7, "#5c2a0e")}<ellipse cx="0" cy="-4" rx="26" ry="8" fill="none" stroke="#ff8fab" stroke-width="8"/></g>
-      <g id="splash" opacity="0">${Array.from({ length: 8 }, (_, i) => `<circle cx="${320 + Math.cos(i) * 6}" cy="240" r="5" fill="#7b3f1d" class="sp"/>`).join("")}</g>
-      ${bub("b5", 270, 120, "WHEEEEE! 🤩", 120)}<text x="40" y="250" font-size="30">🌈</text>
-    </svg>`,
-    anim(r, tl) {
-      const ride = gsap.timeline({ repeat: -1, repeatDelay: .6 });
-      ride.fromTo(q(r, "#rider"), { opacity: 1 }, { motionPath: { path: q(r, "#slide5"), align: q(r, "#slide5"), alignOrigin: [.5, .9], autoRotate: false }, duration: 2.4, ease: "power2.in" })
-        .to(q(r, "#rider"), { opacity: 0, duration: .1 })
-        .set(q(r, "#splash"), { opacity: 1 })
-        .fromTo(qa(r, ".sp"), { x: 0, y: 0 }, { x: i => (i - 4) * 12, y: i => -30 - (i % 3) * 14, duration: .5, ease: "power2.out", stagger: .01 }, "<")
-        .to(q(r, "#splash"), { opacity: 0, duration: .3 });
-      tl.to(q(r, "#pool"), { x: -50, duration: 1.4, repeat: -1, yoyo: true, ease: "sine.inOut" }, 0);
-      pop(tl, q(r, "#b5"), .6);
-      return [ride, blink(r)];
-    } },
-  { bg: "linear-gradient(180deg,#3a0ca3,#7209b7)", title: "Dance class 💃",
-    text: "A Belgian chocolatier taught Coco to dance: warm up, cool down, warm up again. That's the secret of chocolate's shiny snap!",
-    fact: "Chocolatiers call this tempering: about 45 °C → 27 °C → 31 °C.",
-    svg: `<svg viewBox="0 0 360 300"><text id="ball" x="40" y="60" font-size="36">🪩</text>
-      <rect x="20" y="246" width="320" height="34" rx="8" fill="#e9ecef"/>
-      <rect x="296" y="70" width="24" height="160" rx="12" fill="#fff"/><circle cx="308" cy="232" r="19" fill="#ef233c"/>
-      <rect id="merc" x="302" y="86" width="12" height="146" rx="6" fill="#ef233c"/>
-      <text x="262" y="92" font-size="13" fill="#fff" font-weight="700">45°</text><text x="262" y="138" font-size="13" fill="#fff" font-weight="700">31°</text><text x="262" y="172" font-size="13" fill="#fff" font-weight="700">27°</text>
-      ${cocoG("chef", 90, 200, 1.05, "#3b1a08", CHEF)}${cocoG("c6", 190, 204, .95, "#5c2a0e")}
-      <text class="nt" x="150" y="150" font-size="24" fill="#ffd23f">♪</text><text class="nt" x="230" y="140" font-size="26" fill="#ffd23f">♫</text>
-      ${bub("b6", 90, 140, "5, 6, 7, 8! 👏", 120)}
-    </svg>`,
-    anim(r, tl) {
-      tl.to(q(r, "#ball"), { rotation: 360, transformOrigin: "50% 50%", duration: 3, repeat: -1, ease: "none" }, 0)
-        .fromTo(q(r, "#merc"), { scaleY: .3, transformOrigin: "50% 100%" }, { keyframes: [{ scaleY: 1, duration: 1.2 }, { scaleY: .42, duration: 1.2 }, { scaleY: .66, duration: .8 }], repeat: -1, ease: "power1.inOut" }, 0)
-        .to(q(r, "#c6"), { keyframes: [{ x: 30, rotation: 14, duration: .4 }, { x: 0, rotation: 0, y: -24, duration: .3 }, { y: 0, duration: .25 }, { x: -20, rotation: -14, duration: .4 }, { x: 0, rotation: 0, duration: .3 }], repeat: -1, ease: "power1.inOut" }, .3)
-        .to(qa(r, "#c6 .aL, #c6 .aR"), { rotation: -60, transformOrigin: "0% 100%", duration: .3, repeat: -1, yoyo: true }, .3)
-        .to(q(r, "#chef .cb"), { scaleY: .92, transformOrigin: "50% 100%", duration: .25, repeat: -1, yoyo: true }, 0)
-        .fromTo(qa(r, ".nt"), { y: 0, opacity: 0 }, { y: -60, opacity: 1, duration: 1.2, repeat: -1, stagger: .5, ease: "power1.out" }, 0);
-      pop(tl, q(r, "#b6"), .5);
-      return [blink(r)];
-    } },
-  { bg: "linear-gradient(180deg,#1b263b,#415a77)", title: "Becoming a bar ✨",
-    text: "Coco and his friends were poured into a mould, cooled into one perfect bar and wrapped in shiny gold.",
-    fact: "Fun fact: the filled chocolate, the praline, was invented in Brussels in 1912.",
-    svg: `<svg viewBox="0 0 360 300"><rect x="60" y="80" width="240" height="160" rx="12" fill="#adb5bd"/>
-      ${Array.from({ length: 12 }, (_, i) => { const x = 72 + (i % 4) * 57, y = 92 + Math.floor(i / 4) * 48; return `<rect x="${x}" y="${y}" width="50" height="40" rx="6" fill="#6c757d"/><rect class="cell" x="${x}" y="${y}" width="50" height="40" rx="6" fill="#5c2a0e"/>`; }).join("")}
-      <g id="foil"><rect x="60" y="80" width="240" height="160" rx="12" fill="#e9c46a" stroke="#fff3b0" stroke-width="4"/><path d="M60 140 h240 M60 180 h240" stroke="#f4d58d" stroke-width="3"/><text x="180" y="168" font-size="22" text-anchor="middle" font-weight="800" fill="#7f5539">for you ❤️</text></g>
-      ${cocoG("c7", 300, 232, .7, "#8b4a22")}
-      <text class="spk" x="44" y="84" font-size="24">✨</text><text class="spk" x="292" y="90" font-size="24">✨</text><text class="spk" x="160" y="70" font-size="24">✨</text>
-      ${bub("b7", 270, 186, "Do I look shiny? ✨", 150)}
-    </svg>`,
-    anim(r, tl) {
-      tl.fromTo(qa(r, ".cell"), { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: .3, stagger: .12, ease: "back.out(2)" }, .2)
-        .fromTo(q(r, "#foil"), { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: .8, ease: "power3.out" }, 2)
-        .fromTo(q(r, "#c7"), { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: "back.out(2.5)" }, 2.8)
-        .fromTo(qa(r, ".spk"), { scale: 0, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1.3, opacity: 1, duration: .4, repeat: -1, yoyo: true, stagger: .3 }, 2.9);
-      pop(tl, q(r, "#b7"), 3.3);
-      return [blink(r)];
-    } },
-  { bg: "linear-gradient(180deg,#03071e,#1d2a6b)", title: "Belgium ➜ Ahmedabad 🛷",
-    text: "And then Santa himself scooped up the bar and flew it all the way from Belgium to Ahmedabad… just for YOU.",
-    fact: "Brussels to Ahmedabad is about 6,500 km as the reindeer flies.",
-    svg: `<svg viewBox="0 0 360 300">${stars(24)}<circle cx="300" cy="44" r="20" fill="#ffe9a8"/>
-      <path id="route8" d="M44 70 C120 60 150 120 190 150 S280 200 318 240" stroke="#ffd23f" stroke-width="3" fill="none" stroke-dasharray="6 8"/>
-      <circle cx="44" cy="70" r="7" fill="#fdda24"/><text x="20" y="54" font-size="13" fill="#fff" font-weight="700">Brussels 🇧🇪</text>
-      <circle cx="318" cy="240" r="7" fill="#4dff9a"/><text x="226" y="270" font-size="13" fill="#fff" font-weight="700">Ahmedabad 🇮🇳</text>
-      <text x="96" y="110" font-size="24">🏔️</text><text x="210" y="140" font-size="24">🏜️</text><text x="150" y="210" font-size="22">🐪</text>
-      <g id="sl8"><text x="-24" y="10" font-size="32">🛷</text><text x="-8" y="-6" font-size="22">🎅</text><rect x="-20" y="0" width="18" height="9" rx="2" fill="#e9c46a"/></g>
-      ${bub("b8a", 120, 40, "Are we there yet? 😩", 160)}${bub("b8b", 230, 96, "6,500 km to go! 😂", 150)}
-    </svg>`,
-    anim(r, tl) {
-      tl.fromTo(q(r, "#route8"), { strokeDashoffset: 420 }, { strokeDashoffset: 0, duration: 5, ease: "none" }, 0)
-        .fromTo(q(r, "#sl8"), { opacity: 1 }, { motionPath: { path: q(r, "#route8"), align: q(r, "#route8"), alignOrigin: [.5, .5] }, duration: 5, ease: "power1.inOut" }, 0)
-        .to(qa(r, ".st"), { opacity: .2, duration: .6, repeat: -1, yoyo: true, stagger: { each: .1, from: "random" } }, 0);
-      pop(tl, q(r, "#b8a"), 1); tl.to(q(r, "#b8a"), { opacity: 0, duration: .3 }, 2.8); pop(tl, q(r, "#b8b"), 3);
-      return [];
-    } },
-  { bg: "linear-gradient(180deg,#a4161a,#e5383b)", title: "Enjoy your chocolates!", last: true,
-    text: "Coco's long journey from the rainforest, through Belgium, ends right here… with you.",
-    svg: `<svg viewBox="0 0 360 300"><text class="ht" x="70" y="220" font-size="28">❤️</text><text class="ht" x="270" y="230" font-size="24">💛</text><text class="ht" x="175" y="210" font-size="26">💖</text>
-      ${cocoG("c9", 180, 196, 1.5, "#8b4a22", HAT)}
-      ${bub("b9", 180, 88, "Enjoy me! I mean… enjoy! 😋", 200)}
-    </svg>`,
-    anim(r, tl) {
-      tl.fromTo(q(r, "#c9"), { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: "back.out(2)" }, 0)
-        .to(q(r, "#c9 .cb"), { keyframes: [{ y: -22, scaleY: 1.06, duration: .25 }, { y: 0, scaleY: .9, duration: .2 }, { scaleY: 1, duration: .25 }], repeat: -1, repeatDelay: .3, transformOrigin: "50% 100%" }, .9)
-        .to(qa(r, "#c9 .aL, #c9 .aR"), { rotation: -50, transformOrigin: "0% 100%", duration: .3, repeat: -1, yoyo: true }, .9)
-        .fromTo(qa(r, ".ht"), { y: 0, opacity: 0, scale: .5, transformOrigin: "50% 50%" }, { y: -110, opacity: 1, scale: 1.2, duration: 2.2, repeat: -1, stagger: .6, ease: "power1.out" }, .4);
-      pop(tl, q(r, "#b9"), 1);
-      return [blink(r)];
+      tl.fromTo(q(r, ".hrstar"), { scale: 0, rotation: -90, transformOrigin: "50% 50%" }, { scale: 1, rotation: 0, duration: 1, ease: "back.out(2)" }, 0)
+        .fromTo(q(r, ".you"), { opacity: 0, scale: .5, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: .6, ease: "back.out(3)" }, .8)
+        .to(q(r, ".hrstar"), { scale: 1.06, duration: .8, repeat: -1, yoyo: true, ease: "sine.inOut" }, 1.2)
+        .fromTo(qa(r, ".orbit"), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .5, stagger: .15 }, 1)
+        .to(qa(r, ".orbit"), { y: -10, duration: 1, repeat: -1, yoyo: true, stagger: .2, ease: "sine.inOut" }, 1.8);
     } }
 ];
-JOURNEY.forEach((j, i) => {
+HR_STORY.forEach((j, i) => {
   const s = el("div", "slide story journey"); s.style.background = j.bg;
+  const top = el("div", "chap"); top.append(el("span", "yearbadge", j.year), el("span", "chapn", "Chapter " + (i + 1) + " of " + HR_STORY.length));
   const stage = el("div", "stage"); stage.innerHTML = j.svg;
-  s.append(stage, el("h3", "xmas", j.title), el("p", null, j.text));
+  s.append(top, stage, el("h3", "xmas", j.title), el("p", null, j.text));
   if (j.fact) s.append(el("div", "fact", "💡 " + j.fact));
-  if (j.last) {
-    const ul = el("ul", "chocs");
-    CONFIG.chocolates.forEach(c => { const li = el("li"); li.append(el("b", null, c.name), document.createTextNode(", " + c.note)); ul.append(li); });
-    if (CONFIG.chocolates.length) s.append(ul);
-  }
-  const btn = el("button", "btn gold", j.last ? "Yum! Back to my surprises" : "Next ›");
+  const btn = el("button", "btn gold", j.last ? "Back to my surprises ✨" : "Next chapter ›");
   btn.addEventListener("click", () => {
     if (!j.last) stepDeck($("storyDeck"), 1);
     else { state.choc = true; save(); go("hub"); }
@@ -1378,20 +1360,20 @@ JOURNEY.forEach((j, i) => {
     s._tls.forEach(t => t.kill()); s._tls = [];
     if (reduce || !j.anim) return;
     const tl = gsap.timeline();
-    try { s._tls = [tl, ...(j.anim(stage, tl) || [])]; } catch (e) { console.warn("scene", i, e); }
+    try { j.anim(stage, tl); s._tls = [tl]; } catch (e) { console.warn("chapter", i, e); }
   };
   $("storyDeck").append(s);
 });
 $("chocbar").addEventListener("click", async () => {
-  const bar = $("chocbar"); if (bar.classList.contains("broken")) return;
-  bar.querySelectorAll("i").forEach(p => p.style.transform = `translate(${(Math.random() - .5) * 320}px, ${(Math.random() - .7) * 300}px) rotate(${(Math.random() - .5) * 400}deg)`);
-  bar.classList.add("broken"); chime(392); setTimeout(() => chime(523), 120);
+  const book = $("chocbar"); if (book.classList.contains("open")) return;
+  book.classList.add("open"); sfx("magic", .5); buzz(30);
+  gsap.to(book, { rotationY: -160, scale: 1.2, opacity: 0, duration: .8, ease: "power2.in", transformPerspective: 600, transformOrigin: "0% 50%" });
   await wait(800);
   $("chocStart").classList.add("hidden"); $("storyDeck").classList.remove("hidden"); $("storyDots").classList.remove("hidden");
   wireDeck($("storyDeck"), $("storyDots"));
 });
 function resetChoc() {
-  const bar = $("chocbar"); bar.classList.remove("broken"); bar.querySelectorAll("i").forEach(p => p.style.transform = "");
+  const book = $("chocbar"); book.classList.remove("open"); gsap.set(book, { clearProps: "all" });
   [...$("storyDeck").children].forEach(x => x.classList.remove("cur"));
   $("chocStart").classList.remove("hidden"); $("storyDeck").classList.add("hidden"); $("storyDots").classList.add("hidden"); $("storyDeck").scrollLeft = 0;
 }
@@ -1404,66 +1386,45 @@ function dust(x, y, colors, n = 3) {
   for (let i = 0; i < n; i++) sparks.push({ x, y, vx: -Math.random() * 1.8, vy: (Math.random() - .7) * 1.4, life: 34, max: 34, c: colors[i % colors.length], s: 1.6 + Math.random() * 1.6 });
   if (!running) { running = true; requestAnimationFrame(drawConf); }
 }
-/* the finale: Santa boards his sleigh, takes a jump off the snow and flies into the moon */
+/* the finale (3D, js/world.js): the sleigh lands, OUR Santa hops in, and it flies away into the moon */
 async function moonJourney(here) {
-  const ride = $("ride"), img = ride.querySelector("img"), sh = $("rideShadow"), moon = $("moon");
-  const W = innerWidth, Hh = innerHeight, rw = Math.min(W * .7, 320);
-  ride.style.width = rw + "px";
-  const sr = santa.getBoundingClientRect(), ground = sr.bottom - 4;
-  gsap.set(ride, { x: -rw, y: ground, xPercent: -50, yPercent: -100, rotation: 0, scale: 1, opacity: 1, filter: "brightness(1)" });
-  gsap.set(img, { clearProps: "transform" });
-  gsap.set(sh, { width: rw * .8, x: -rw, y: ground - 10, xPercent: -50, opacity: .9, scale: 1 });
-  talk("Ho ho ho! Time to fly home… to the MOON! 🌙"); await wait(2200); if (!here()) return false;
-  sfx("bells", .6);
-  // the sleigh glides in over the snow and stops beside Santa
-  const stopX = Math.max(rw * .5 + 4, sr.left - rw * .28);
-  const glide = { onUpdate: () => { const r = ride.getBoundingClientRect(); gsap.set(sh, { x: r.left + r.width / 2 }); dust(r.left + r.width * .12, r.bottom - 8, ["#ffffff", "#dfe9ff"], 2); } };
-  gsap.to(ride, { x: stopX, duration: 1.5, ease: "power3.out", ...glide });
-  await wait(1500); if (!here()) return false;
-  // Santa hops in
-  talk(""); chime(660);
-  gsap.to(sSvg(), { y: -110, x: -(sr.left + sr.width / 2 - stopX) * .5, scale: .7, duration: .4, ease: "power2.out" });
-  await wait(400);
-  gsap.to(santa, { opacity: 0, duration: .2 });
-  gsap.fromTo(img, { scaleY: .86, scaleX: 1.08, transformOrigin: "50% 100%" }, { scaleY: 1, scaleX: 1, duration: .8, ease: "elastic.out(1.2, .35)" });
-  await wait(600); hideSanta(); gsap.set(santa, { opacity: "" }); gsap.set(sSvg(), { clearProps: "transform" });
+  if (!(window.World && World.ready && World.finale)) return here();
+  talk("Ho ho ho! Time to fly home… to the MOON! 🌙"); await wait(2400); if (!here()) return false;
+  talk("Here comes my sleigh! 🛷"); sfx("bells", .6); buzz(40);
+  const fin = World.finale();
+  await fin.landed; if (!here()) return false;
+  sfx("pop", .5, .7); buzz(60);
+  talk("All aboard! 🎅"); await wait(1100); if (!here()) return false;
+  // Santa jumps into the sleigh
+  talk(""); sfx("whoosh", .4, 1.3);
+  const p = fin.screenPos(), r = santa.getBoundingClientRect();
+  gsap.to(sSvg(), { keyframes: [{ x: (p.x - (r.left + r.width / 2)) * .5, y: -120, scale: .8, duration: .35, ease: "power2.out" },
+                                { x: p.x - (r.left + r.width / 2), y: p.y - r.bottom + r.height * .35, scale: .35, duration: .35, ease: "power2.in" }] });
+  await wait(650);
+  gsap.to(santa, { opacity: 0, duration: .15 }); fin.board(); buzz(50); sfx("pop", .45, 1.2);
+  await wait(500); hideSanta(); gsap.set(santa, { opacity: "" }); gsap.set(sSvg(), { clearProps: "transform" });
   if (!here()) return false;
-  // run-up, jump, swoop and fly into the moon
-  const m = moon.getBoundingClientRect(), mx = m.left + m.width / 2, my = m.top + m.height / 2;
-  const tl = gsap.timeline();
-  tl.to(ride, { x: W * .62, duration: 1.1, ease: "power2.in", ...glide })
-    .call(() => { comic(W * .62, ground - rw * .55, "WHEEE!"); sfx("whoosh", .5); sfx("bells", .5); buzz([40, 30, 80]); }, null, 1.05)
-    .to(sh, { opacity: 0, scale: .3, duration: .6 }, 1.1)
-    .to(ride, { motionPath: { path: [{ x: W * .82, y: ground - 90 }, { x: W * .6, y: Hh * .42 }, { x: mx, y: my + m.height * .2 }], curviness: 1.35 },
-                duration: 3.6, ease: "power1.inOut",
-                onUpdate: () => { const r = ride.getBoundingClientRect(); dust(r.left + r.width * .15, r.top + r.height * .7, ["#ffd23f", "#fff6c8", "#ffffff"], 3); } }, 1.1)
-    .to(ride, { rotation: -22, duration: .45, ease: "power2.out" }, 1.1)
-    .to(ride, { rotation: -8, duration: 1.8, ease: "sine.inOut" }, 1.6)
-    .to(img, { y: -7, duration: .22, repeat: 13, yoyo: true, ease: "sine.inOut" }, 1.2)
-    .to(ride, { scale: .14, duration: 3.6, ease: "power2.in" }, 1.1)
-    .to(moon, { scale: 2.6, duration: 3.6, ease: "power1.in" }, 1.1)
-    .to(ride, { filter: "brightness(0.12)", duration: 1, ease: "none" }, 3.5)
-    .to(ride, { opacity: 0, duration: .25 }, 4.6)
-    .call(() => { for (let i = 0; i < 40; i++) { const a = Math.random() * 6.3, v = 1 + Math.random() * 3; sparks.push({ x: mx, y: my, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 50, max: 50, c: i % 2 ? "#fff" : "#ffd23f", s: 2 }); } chime(1568); setTimeout(() => chime(2093), 140); }, null, 4.7)
-    .to(moon, { scale: 3.1, duration: .25, yoyo: true, repeat: 1, ease: "power2.out" }, 4.7)
-    .to(moon, { scale: 1, duration: 1.2, ease: "power2.inOut" }, 5.6);
-  await wait(5600);
+  // run-up, jump, fly into the moon
+  fin.takeoff();
+  setTimeout(() => { if (!here()) return; const q = fin.screenPos(); comic(q.x, q.y - 60, "WHEEE!"); sfx("whoosh", .55); sfx("bells", .5); buzz([40, 30, 80]); }, 1300);
+  await fin.done;
+  sfx("magic", .6); buzz([30, 30, 90]);
   return here();
 }
 function showFinal() {
   $("summary").textContent = "";
-  $("summary").append(el("div", null, "🎬 Your show: " + state.movie), el("div", null, "🛍️ Your treat: " + state.shop), el("div", null, "🍫 Your chocolates: rare & delicious"));
+  $("summary").append(el("div", null, "🎬 Your show: " + state.movie), el("div", null, "🛍️ Your treat: " + state.shop), el("div", null, "📜 The Story of HR: read ✅"));
   const n = $("senderName"), panel = $("final").querySelector(".panel"); n.classList.remove("show");
   const here = () => $("final").classList.contains("active");
-  gsap.set(panel, { opacity: 0, y: 40 });
+  gsap.set(panel, { opacity: 0, y: 40 }); $("final").classList.remove("reading");
   setTimeout(async () => {
     if (!here()) return;
     await mrsIn("Final HR review… 📋"); await wait(1300); if (!here()) return;
     approve("APPROVED ✅", "CHRISTMAS CHEER IS MANDATORY"); mrsTalk("Christmas cheer is now MANDATORY! 😄 Over to you, Santa!"); await wait(2600); mrsOut(); await wait(400);
     if (!here()) return;
     const ok = reduce ? true : await moonJourney(here);
-    if (!ok) { gsap.set(panel, { opacity: 1, y: 0 }); return; }
-    gsap.to(panel, { opacity: 1, y: 0, duration: .9, ease: "back.out(1.6)" });
+    if (!ok) { $("final").classList.add("reading"); gsap.set(panel, { opacity: 1, y: 0 }); return; }
+    $("final").classList.add("reading"); gsap.to(panel, { opacity: 1, y: 0, duration: .9, ease: "back.out(1.6)" });
     await wait(1000); if (!here()) return;
     n.classList.add("show"); sfx("win", .6); buzz([60, 40, 120]);
     confettiBurst(innerWidth / 2, n.getBoundingClientRect().top + 20, 220);
@@ -1473,7 +1434,7 @@ function showFinal() {
 $("replay").addEventListener("click", () => {
   Object.keys(state).forEach(k => delete state[k]); save();
   document.querySelectorAll("#locks span").forEach(s => { s.textContent = "🔒"; s.classList.remove("open"); });
-  resetChoc(); santa.classList.remove("nosack"); if (window.Flight) Flight.stop(); gsap.set(["#ride", "#rideShadow"], { opacity: 0 }); gsap.set("#moon", { scale: 1 });
+  resetChoc(); santa.classList.remove("nosack"); if (window.Flight) Flight.stop(); if (window.World && World.resetFinale) World.resetFinale(); gsap.set("#moon", { scale: 1 });
   $("start").classList.add("hidden");
   go("intro"); intro();
 });
@@ -1517,9 +1478,9 @@ function heroOpen() {
   setTimeout(() => quote("santa", "Not on my watch! 🦸 Help me, partner!", 2.6), 4400);
   setTimeout(() => { if (H.phase === "intro") $("heroHow").classList.remove("hidden"); }, 6600);
 }
-$("heroNext").addEventListener("click", () => { setTrack("bgm"); go("gift"); openGift(); });
+$("heroNext").addEventListener("click", () => { go("gift"); openGift(); });
 $("heroGo").addEventListener("click", () => {
-  startMusic(); setTrack("epic"); buzz(30); $("heroHow").classList.add("hidden");
+  startMusic(); buzz(30); $("heroHow").classList.add("hidden");
   H.run = true; H.phase = "wave"; H.spawn = .5; H.boss = null;
   banner("Wave 1: Ice meteors! ☄️");
 });
@@ -1750,7 +1711,7 @@ function heroLoop(now) {
 }
 
 /* ================= SOUND: real music + effects (Pixabay, free licence) and vibration ================= */
-let ac = null, musicOn = false, track = "bgm";
+let ac = null, musicOn = false;
 const SFX_NAMES = ["bells", "whoosh", "magic", "boom", "laser", "pop", "win"], buffers = {};
 function audio() {
   if (!ac) {
@@ -1775,21 +1736,63 @@ function tone(f, t, d, v = .1, type = "sine") {
   o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .05);
 }
 function chime(f) { sfx("pop", .22, Math.min(2, Math.max(.6, f / 700))); buzz(8); }
-function setTrack(name) {
-  track = name;
-  const a = $("bgm"), b = $("bgmEpic"), on = name === "epic" ? b : a, off = name === "epic" ? a : b;
-  gsap.to(off, { volume: 0, duration: .8, onComplete: () => off.pause() });
-  if (musicOn) { on.volume = 0; on.play().catch(() => {}); gsap.to(on, { volume: name === "epic" ? .5 : .45, duration: 1 }); }
+/* ---- music: one track per scene, crossfaded, so it plays from the first tap to the very end ---- */
+const TRACKS = {   // Pixabay Music, free licence
+  intro: "audio/music.mp3",      // Christmas Orchestral (AtlasAudio)
+  synth: "audio/m_synth.mp3",    // Christmas Synthwave (DELOSound)
+  playful: "audio/m_playful.mp3",// Joyful Christmas, playful loop (Sonican)
+  epic: "audio/epic.mp3",        // Epic Choir (TremoxBeatz)
+  upbeat: "audio/m_upbeat.mp3",  // Upbeat Christmas (AtlasAudio)
+  story: "audio/m_story.mp3",    // Magical Christmas Orchestral (Art_Roseman)
+  finale: "audio/m_finale.mp3"   // Uplifting Christmas (Loka_music)
+};
+const SCREEN_TRACK = { intro: "intro", g1: "synth", g2: "playful", hero: "epic", gift: "intro", hub: "upbeat", movie: "upbeat", shop: "upbeat",
+                       movieGift: "upbeat", shopGift: "upbeat", choc: "story", final: "finale" };
+const TRACK_VOL = { epic: .55, synth: .5, finale: .55 };
+const players = {}; let current = null;
+function player(name) {
+  if (players[name]) return players[name];
+  const el = new Audio(TRACKS[name]); el.loop = true; el.preload = "auto"; el.playsInline = true;
+  let gain = null;
+  const a = audio();
+  if (a) { try { const src = a.createMediaElementSource(el); gain = a.createGain(); gain.gain.value = 0; src.connect(gain).connect(a.destination); } catch (e) { gain = null; } }
+  if (!gain) el.volume = 0;
+  return (players[name] = { el, gain });
+}
+function fade(p, v, dur) {
+  if (p.gain) { const g = p.gain.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(v, t + dur); }
+  else gsap.to(p.el, { volume: v, duration: dur });
+}
+function playTrack(name) {
+  if (!musicOn || !name || !TRACKS[name] || current === name) return;
+  const prevName = current; current = name;
+  const p = player(name);
+  p.el.play().catch(() => {});
+  fade(p, TRACK_VOL[name] || .45, 1.4);
+  if (prevName) {
+    const q = players[prevName]; fade(q, 0, 1.4);
+    setTimeout(() => { if (current !== prevName) q.el.pause(); }, 1500);
+  }
 }
 function startMusic() {
   audio();
   if (musicOn) return;
   musicOn = true; $("music").classList.add("on");
-  const m = track === "epic" ? $("bgmEpic") : $("bgm"); m.volume = 0; m.play().catch(() => {}); gsap.to(m, { volume: .45, duration: 1.5 });
+  // unlock every track inside this first tap (iPhones only allow sound that a tap started)
+  Object.keys(TRACKS).forEach(n => { const p = player(n); p.el.play().then(() => { if (current !== n) p.el.pause(); }).catch(() => {}); });
+  current = null; playTrack(SCREEN_TRACK[curScreen] || "intro");
 }
-$("music").addEventListener("click", () => {
-  if (musicOn) { musicOn = false; $("music").classList.remove("on"); $("bgm").pause(); $("bgmEpic").pause(); }
-  else startMusic();
+function stopMusic() {
+  musicOn = false; $("music").classList.remove("on");
+  Object.values(players).forEach(p => { fade(p, 0, .4); setTimeout(() => p.el.pause(), 450); });
+  current = null;
+}
+$("music").addEventListener("click", () => { if (musicOn) stopMusic(); else startMusic(); });
+// pause everything when she switches apps, carry on when she comes back
+document.addEventListener("visibilitychange", () => {
+  if (!ac) return;
+  if (document.hidden) ac.suspend();
+  else { ac.resume(); if (musicOn && current) players[current].el.play().catch(() => {}); }
 });
 
 /* ================= SNOW + CONFETTI ================= */
@@ -1846,8 +1849,14 @@ function drawConf() {
 }
 
 /* ================= START ================= */
-if (state.opened) { document.querySelectorAll("#locks span").forEach(s => s.textContent = "🔓"); santa.classList.add("nosack"); santa.style.left = innerWidth * .8 - sw() / 2 + "px"; go("hub"); }
-else intro();
+$("begin").addEventListener("click", () => {
+  if (window.World && World.requestSensors) World.requestSensors();
+  startMusic(); buzz(30); sfx("magic", .5);
+  const sp = $("opening"); sp.classList.add("gone");
+  gsap.to(sp, { opacity: 0, scale: 1.08, duration: .8, ease: "power2.in", onComplete: () => sp.remove() });
+  if (state.opened) { document.querySelectorAll("#locks span").forEach(s => s.textContent = "🔓"); santa.classList.add("nosack"); go("hub"); }
+  else intro();
+});
 </script>
 </body>
 </html>

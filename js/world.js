@@ -199,13 +199,15 @@ function build() {
   /* ---------- camera shots per screen ---------- */
   const SHOTS = {
     intro: [[0, 2.4, 7], [0, 5.6, -14]], g2: [[2.8, 2.6, 7.5], [0, 6.2, -14]],
-    gift: [[0, 2.3, 4.3], [0, 1.15, -2]], hub: [[-1.4, 3.2, 9], [0, 6.4, -14]], final: [[0, 2.4, 11.5], [0, 9, -40]]
+    gift: [[0, 2.3, 4.3], [0, 1.15, -2]], hub: [[-1.4, 3.2, 9], [0, 6.4, -14]], final: [[0, 5, 13], [0, 42, -150]]
   };
   let active = true;
   function goto(id) {
     const s = SHOTS[id];
     active = !!s; canvas.style.visibility = s ? "visible" : "hidden";
     gift.visible = id === "gift";
+    gsap.to(moonGroup.userData, { o: id === "final" ? 1 : 0, duration: 1.5, onUpdate: () => moonGroup.children.forEach(c => { c.material.opacity = moonGroup.userData.o * (c.userData.base || 1); }) });
+    moonGroup.visible = true;
     if (!s) return;
     const dur = first ? 0 : 2.4; first = false;
     gsap.to(camPos, { x: s[0][0], y: s[0][1], z: s[0][2], duration: dur, ease: "power2.inOut", overwrite: true });
@@ -221,9 +223,121 @@ function build() {
   });
   addEventListener("pointermove", e => { if (e.pointerType === "mouse") { tx = (e.clientX / innerWidth - 0.5) * 2; ty = (e.clientY / innerHeight - 0.5) * 2; } });
 
+  /* ---------- the moon (final screen only) ---------- */
+  const canvasTex = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const moonTex = canvasTex(512, 512, (x, w) => {
+    const g = x.createRadialGradient(w * 0.42, w * 0.4, w * 0.05, w / 2, w / 2, w / 2);
+    g.addColorStop(0, "#fffdf2"); g.addColorStop(0.7, "#f3e6b8"); g.addColorStop(0.97, "#d9c48a"); g.addColorStop(1, "rgba(217,196,138,0)");
+    x.fillStyle = g; x.beginPath(); x.arc(w / 2, w / 2, w / 2, 0, 7); x.fill();
+    x.save(); x.beginPath(); x.arc(w / 2, w / 2, w / 2 - 2, 0, 7); x.clip();
+    [[0.35, 0.33, 0.16], [0.62, 0.55, 0.12], [0.45, 0.68, 0.1], [0.7, 0.32, 0.07]].forEach(([cx, cy, r]) => {   // dark "seas"
+      const m = x.createRadialGradient(cx * w, cy * w, 0, cx * w, cy * w, r * w); m.addColorStop(0, "rgba(160,140,100,.45)"); m.addColorStop(1, "rgba(160,140,100,0)"); x.fillStyle = m; x.fillRect(0, 0, w, w);
+    });
+    for (let i = 0; i < 70; i++) {                                                                              // craters
+      const cx = Math.random() * w, cy = Math.random() * w, r = 3 + Math.random() * 16;
+      x.fillStyle = "rgba(150,130,90,.35)"; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+      x.strokeStyle = "rgba(255,255,240,.35)"; x.lineWidth = 1.5; x.beginPath(); x.arc(cx - 1, cy - 1, r, 3.6, 5.8); x.stroke();
+    }
+    x.restore();
+  });
+  const haloTex = canvasTex(256, 256, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, "rgba(255,240,200,.9)"); g.addColorStop(0.35, "rgba(255,220,160,.35)"); g.addColorStop(1, "rgba(255,200,140,0)"); x.fillStyle = g; x.fillRect(0, 0, w, w); });
+  const cloudTex = canvasTex(256, 128, (x, w, h) => { for (let i = 0; i < 9; i++) { const cx = w * (0.2 + Math.random() * 0.6), cy = h * (0.45 + Math.random() * 0.2), r = h * (0.25 + Math.random() * 0.25); const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, "rgba(200,190,235,.55)"); g.addColorStop(1, "rgba(200,190,235,0)"); x.fillStyle = g; x.fillRect(0, 0, w, h); } });
+  const moonGroup = new THREE.Group(); moonGroup.position.set(0, 42, -150); moonGroup.userData.o = 0; scene.add(moonGroup);
+  const sprite = (map, size, opts = {}) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, opacity: 0, depthWrite: false, fog: false, ...opts })); m.scale.set(size[0], size[1], 1); return m; };
+  const halo = sprite(haloTex, [150, 150], { blending: THREE.AdditiveBlending }); halo.userData.base = 0.9; moonGroup.add(halo);
+  const moonDisc = sprite(moonTex, [62, 62], { color: new THREE.Color(1.25, 1.2, 1.05), toneMapped: false }); moonDisc.position.z = 1; moonGroup.add(moonDisc);
+  const clouds = [[-30, -8, 70], [22, -14, 80], [-8, 12, 60], [34, 6, 50]].map(([x, y, sw], i) => { const c = sprite(cloudTex, [sw, sw / 2.2]); c.position.set(x, y, 20 + i * 4); c.userData.base = 0.55; c.userData.v = (i % 2 ? 1 : -1) * (0.6 + i * 0.2); moonGroup.add(c); return c; });
+
+  /* ---------- the sleigh finale ---------- */
+  // load the picture with a plain Image and hand it to Three.js once it has loaded
+  const sleighTex = new THREE.Texture(); sleighTex.colorSpace = THREE.SRGBColorSpace; let texStatus = "loading";
+  (function loadSleigh(attempt) {   // retry: one dropped request must not leave the sleigh invisible
+    const img = new Image(); img.decoding = "async";
+    img.onload = () => { sleighTex.image = img; sleighTex.needsUpdate = true; texStatus = "ok " + img.naturalWidth + "x" + img.naturalHeight + (attempt ? " (try " + (attempt + 1) + ")" : ""); };
+    img.onerror = () => { texStatus = "error, try " + (attempt + 1); if (attempt < 3) setTimeout(() => loadSleigh(attempt + 1), 1200 * (attempt + 1)); };
+    img.src = "img/sleigh_ours.png" + (attempt ? "?r=" + attempt : "");
+  })(0);
+  const SW = 4.4, SH = SW * 386 / 820;
+  const sleigh = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), new THREE.MeshBasicMaterial({ map: sleighTex, transparent: true, depthWrite: false, fog: false, toneMapped: false }));
+  sleigh.visible = false; sleigh.renderOrder = 5; scene.add(sleigh);
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(1, 32), new THREE.MeshBasicMaterial({ color: 0x1a1240, transparent: true, opacity: 0, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.scale.set(2.2, 0.7, 1); scene.add(shadow);
+  const TN = 420, tp = new Float32Array(TN * 3), tc = new Float32Array(TN * 3), tAge = new Float32Array(TN).fill(9), tCol = [];
+  const tg = new THREE.BufferGeometry(); tg.setAttribute("position", new THREE.BufferAttribute(tp, 3)); tg.setAttribute("color", new THREE.BufferAttribute(tc, 3));
+  const trail = new THREE.Points(tg, new THREE.PointsMaterial({ size: 0.16, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }));
+  trail.frustumCulled = false; scene.add(trail); let tHead = 0, trailOn = false;
+  const golds = [[2.6, 2, 0.6], [2.6, 2.4, 1.6], [2.2, 2.2, 2.2]];
+  const F = { tilt: 0, sil: 0, bob: 0, follow: 0, grow: 0 };
+  function emit(p) { for (let k = 0; k < 3; k++) { tp.set([p.x + (Math.random() - 0.5) * 0.3, p.y + (Math.random() - 0.5) * 0.3, p.z + (Math.random() - 0.5) * 0.3], tHead * 3); tAge[tHead] = 0; tCol[tHead] = golds[(Math.random() * 3) | 0]; tHead = (tHead + 1) % TN; } }
+  const tween = (vars) => new Promise(res => gsap.to(sleigh.position, { ...vars, onComplete: res }));
+  function fly(pts, dur, ease) {
+    const curve = new THREE.CatmullRomCurve3([sleigh.position.clone(), ...pts.map(p => new THREE.Vector3(p.x, p.y, p.z))], false, "catmullrom", 0.5);
+    const o = { t: 0 };
+    return new Promise(res => gsap.to(o, { t: 1, duration: dur, ease, onUpdate: () => sleigh.position.copy(curve.getPointAt(o.t)), onComplete: res }));
+  }
+  function screenPos() { const v = sleigh.position.clone().project(camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; }
+  function finale() {
+    const gy = hillY(-3.1, -4), L = new THREE.Vector3(-3.1, gy + SH * 0.5 + 0.05, -4);
+    sleigh.visible = true; sleigh.scale.setScalar(1); sleigh.material.color.setRGB(1, 1, 1); sleigh.material.opacity = 1; F.tilt = 0; F.sil = 0; F.follow = 0; F.grow = 0;
+    sleigh.position.set(-34, 24, -50); trailOn = true;
+    const landed = (async () => {
+      await fly([{ x: -18, y: 10, z: -22 }, { x: L.x - 3, y: L.y + 1.4, z: L.z - 2 }, { x: L.x, y: L.y, z: L.z }], 2.6, "power2.out");
+      gsap.to(shadow.material, { opacity: 0.55, duration: 0.3 }); shake = 0.25;
+      gsap.fromTo(sleigh.scale, { y: 0.88, x: 1.06 }, { y: 1, x: 1, duration: 0.8, ease: "elastic.out(1.2, .35)" });
+      trailOn = false;
+    })();
+    let go;
+    const done = new Promise(res => { go = res; });
+    return {
+      landed, screenPos, done,
+      board() { gsap.fromTo(sleigh.scale, { y: 0.9, x: 1.05 }, { y: 1, x: 1, duration: 0.7, ease: "elastic.out(1.3, .35)" }); },
+      async takeoff() {
+        trailOn = true;
+        const R = new THREE.Vector3(-2.7, hillY(-2.7, -5) + SH * 0.5, -5);
+        await new Promise(res => gsap.to(sleigh.position, { x: R.x, y: R.y, z: R.z, duration: 1.3, ease: "power2.in", onComplete: res }));
+        gsap.to(shadow.material, { opacity: 0, duration: 0.4 });
+        gsap.to(F, { tilt: 0.22, duration: 0.5, ease: "power2.out" });
+        gsap.to(F, { tilt: 0.06, duration: 2, delay: 0.6 });
+        gsap.to(F, { follow: 1, duration: 4.5, ease: "sine.inOut" });
+        // 1) a slow, close pass across the lower middle of the screen: the whole sleigh, big
+        await fly([{ x: -1.2, y: 3.2, z: 0 }, { x: 0, y: 4.6, z: 3.5 }], 1.7, "power1.out");
+        // 2) away and up, shrinking into the centre of the moon; it turns into a silhouette once it is in front of the moon
+        gsap.to(F, { tilt: -0.1, duration: 1.2, ease: "sine.inOut" });
+        gsap.to(F, { sil: 1, duration: 1.3, delay: 0.7, ease: "power1.inOut" });
+        F.grow = 1; gsap.to(bloom, { strength: 0.28, duration: 1.2 });   // softer glow so the dark silhouette stays readable
+        await fly([{ x: 0.5, y: 9, z: -2 }, { x: 0.3, y: 18, z: -30 }, { x: 0.1, y: 30, z: -85 }, { x: 0, y: 42, z: -146 }], 5.4, "power2.in");
+        // gone into the moon: a twinkle and a glow pulse
+        sleigh.visible = false; trailOn = false;
+        for (let i = 0; i < 40; i++) { tp.set([(Math.random() - 0.5) * 5, 42 + (Math.random() - 0.5) * 5, -143], tHead * 3); tAge[tHead] = 0; tCol[tHead] = [3, 3, 2.4]; tHead = (tHead + 1) % TN; }
+        gsap.fromTo(halo.scale, { x: 150, y: 150 }, { x: 200, y: 200, duration: 0.5, yoyo: true, repeat: 1, ease: "power2.out" });
+        bloom.strength = 1.4; gsap.to(bloom, { strength: 0.7, duration: 1.5 });
+        setTimeout(go, 900);
+      }
+    };
+  }
+  function finaleFrame(dt) {
+    if (sleigh.visible) {
+      sleigh.quaternion.copy(camera.quaternion);                       // always faces the camera
+      sleigh.rotateZ(F.tilt + Math.sin(uTime.value * 7) * 0.025);
+      const c = 1 - F.sil * 0.93; sleigh.material.color.setRGB(c, c * 0.98, c * 1.1);
+      if (F.grow) sleigh.scale.setScalar(1 + 1.6 * Math.min(1, Math.max(0, (-sleigh.position.z - 5) / 140)));   // shrinks with distance, but stays visible as a silhouette
+      shadow.position.set(sleigh.position.x + 0.2, hillY(sleigh.position.x, sleigh.position.z) + 0.04, sleigh.position.z);
+      if (trailOn) { const back = new THREE.Vector3(-SW * 0.42, -SH * 0.1, 0).applyQuaternion(sleigh.quaternion).add(sleigh.position); emit(back); }
+      // the camera follows a little from behind as the sleigh climbs
+      if (F.follow > 0) { camPos.z = 13 - F.follow * 1; camPos.y = 5 + F.follow * 1.5; }
+    }
+    for (let i = 0; i < TN; i++) {
+      if (tAge[i] > 3) { tc[i * 3] = tc[i * 3 + 1] = tc[i * 3 + 2] = 0; continue; }
+      tAge[i] += dt; const k = Math.max(0, 1 - tAge[i] / 2.2), col = tCol[i] || golds[0];
+      tc[i * 3] = col[0] * k; tc[i * 3 + 1] = col[1] * k; tc[i * 3 + 2] = col[2] * k; tp[i * 3 + 1] -= dt * 0.25;
+    }
+    tg.attributes.position.needsUpdate = true; tg.attributes.color.needsUpdate = true;
+    clouds.forEach(c => { c.position.x += c.userData.v * dt; if (c.position.x > 60) c.position.x = -60; if (c.position.x < -60) c.position.x = 60; });
+  }
+
   /* ---------- gift API ---------- */
   const World = window.World = {
-    ready: true, goto,
+    ready: true, goto, finale, _dbg: () => ({ vis: sleigh.visible, pos: sleigh.position.toArray().map(v => +v.toFixed(2)), scale: sleigh.scale.toArray().map(v => +v.toFixed(2)), col: sleigh.material.color.toArray().map(v => +v.toFixed(2)), tex: texStatus, cam: camera.position.toArray().map(v => +v.toFixed(1)), screen: screenPos() }), resetFinale() { sleigh.visible = false; shadow.material.opacity = 0; camPos.set(0, 5, 13); },
     async requestSensors() {
       for (const E of [window.DeviceOrientationEvent, window.DeviceMotionEvent]) {
         try { if (E && typeof E.requestPermission === "function") await E.requestPermission(); } catch (e) { /* the user said no: tilt just stays off */ }
@@ -278,6 +392,7 @@ function build() {
     bulbs.instanceColor.needsUpdate = true;
     T.userData.star.rotation.y += dt * 0.8;
     treeGlow.intensity = 36 + Math.sin(uTime.value * 2.2) * 6;
+    finaleFrame(dt);
     if (gift.visible) {
       gift.rotation.y += dt * 0.25;
       if (burstOn) {
