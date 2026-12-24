@@ -29,9 +29,29 @@ OUT = pathlib.Path(__file__).with_name("codes.json")
 
 
 def norm(word: str) -> str:
-    """Same rule as the page: case and extra spaces do not matter."""
+    """Same rule as the page (canonWord): compared by sound, so case, spaces and
+    spellings like Khushi/Kushi or Khushboo/Khushbu do not matter."""
+    import re
     import unicodedata
-    return " ".join(unicodedata.normalize("NFKC", word).strip().lower().split())
+    w = re.sub(r"[^a-z]", "", unicodedata.normalize("NFKC", word).lower()).replace("h", "").replace("ee", "i")
+    w = re.sub(r"oo|o|u", "u", w)
+    return re.sub(r"(.)\1+", r"\1", w)
+
+
+def lock(codes: dict, answers: list, hint: str, wrong: str = "") -> dict:
+    """Encrypt the codes once per answer (one shared salt); any answer unlocks."""
+    salt = os.urandom(16)
+    boxes = []
+    for a in sorted({norm(x) for x in answers}):
+        key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=ITERATIONS).derive(a.encode())
+        iv = os.urandom(12)
+        ct = AESGCM(key).encrypt(iv, json.dumps(codes).encode(), None)
+        assert json.loads(AESGCM(key).decrypt(iv, ct, None)) == codes
+        boxes.append({"iv": base64.b64encode(iv).decode(), "ct": base64.b64encode(ct).decode()})
+    out = {"v": 2, "iter": ITERATIONS, "salt": base64.b64encode(salt).decode(), "boxes": boxes, "hint": hint}
+    if wrong:
+        out["wrong"] = wrong
+    return out
 
 
 def ask(label: str, hidden: bool = True) -> str:
@@ -55,30 +75,30 @@ def main() -> int:
         print("No codes entered, nothing written.")
         return 1
 
-    print("\nThe unlock word is what she types on the scratch card, e.g. her first name.")
-    word = ask("Unlock word (hidden)")
-    if len(norm(word)) < 3:
-        print("Use at least 3 letters.")
+    print("\nThe unlock words are the answers she types on the scratch card (any one unlocks).")
+    answers = [a for a in ask("Unlock words, separated by commas (hidden)").split(",") if len(norm(a)) >= 3]
+    if not answers:
+        print("Give at least one word of 3+ letters.")
         return 1
-    if norm(ask("Type the unlock word again (hidden)")) != norm(word):
-        print("The two unlock words differ, nothing written.")
-        return 1
-    hint = ask("Hint shown above the box [Enter = 'HR verification: type your first name to unlock your gift card']", hidden=False) \
-        or "HR verification: type your first name to unlock your gift card"
-
-    salt, iv = os.urandom(16), os.urandom(12)
-    key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=ITERATIONS).derive(norm(word).encode())
-    ct = AESGCM(key).encrypt(iv, json.dumps(codes).encode(), None)
-    b64 = lambda b: base64.b64encode(b).decode()
-    OUT.write_text(json.dumps({"v": 1, "iter": ITERATIONS, "salt": b64(salt), "iv": b64(iv), "ct": b64(ct), "hint": hint}, indent=1) + "\n")
-
-    # self-check: decrypt again with the word, without printing the codes
-    again = json.loads(AESGCM(key).decrypt(iv, ct, None))
-    assert again == codes
-    print(f"\nDone: {OUT.name} written with {len(codes)} encrypted code(s): {', '.join(codes)}.")
+    hint = ask("Hint / riddle shown above the box", hidden=False) or "Type your unlock word"
+    OUT.write_text(json.dumps(lock(codes, answers, hint), indent=1) + "\n")
+    print(f"\nDone: {OUT.name} written with {len(codes)} encrypted item(s) and {len(set(map(norm, answers)))} answer(s).")
     print("Tell Claude 'codes locked' and it will publish codes.json (it never sees the codes).")
     return 0
 
 
+def relink() -> int:
+    """Swap only the Amazon link; keep the riddle, the answers (Khushi, Khushboo) and the wrong-answer line."""
+    old = json.loads(OUT.read_text()) if OUT.exists() else {}
+    link = ask("Paste the NEW Amazon gift card link (hidden), then press Enter")
+    if not link.startswith("https://www.amazon.in/"):
+        print("The link must start with https://www.amazon.in/ , nothing changed.")
+        return 1
+    hint = old.get("hint") or "HR verification\nType your unlock word"
+    OUT.write_text(json.dumps(lock({"amazonLink": link}, ["Khushi", "Khushboo"], hint, old.get("wrong", "")), indent=1) + "\n")
+    print("Done: the new link is locked with the same riddle (Khushi / Khushboo). Tell Claude 'link updated'.")
+    return 0
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(relink() if "--relink" in sys.argv else main())

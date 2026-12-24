@@ -267,7 +267,7 @@ button { font-family: inherit; }
 .voucher .code { font-family: ui-monospace, Menlo, monospace; font-size: 20px; font-weight: 700; letter-spacing: .06em; word-break: break-all; }
 .voucher .copy { margin-left: 8px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 8px; border: 1.5px solid var(--green); background: none; color: var(--green); cursor: pointer; vertical-align: middle; }
 .voucher .vault { margin-top: 6px; display: flex; flex-direction: column; gap: 8px; }
-.voucher .vhint { font-size: 14px; font-weight: 600; line-height: 1.4; }
+.voucher .vhint { font-size: 14px; font-weight: 600; line-height: 1.5; white-space: pre-line; }
 .voucher .vault input { font: 600 17px Poppins, sans-serif; padding: 10px 12px; border-radius: 10px; border: 2px solid #e2c56b; outline: none; color: var(--ink); background: #fffaf0; }
 .voucher .vault input:focus { border-color: var(--green); }
 .voucher .vbtn { font: 700 15px Poppins, sans-serif; padding: 10px; border-radius: 10px; border: 0; color: #fff; background: var(--green); cursor: pointer; }
@@ -1172,11 +1172,17 @@ function fillVoucher(body, rows) {
 let VAULT = null;
 const b64u8 = t => Uint8Array.from(atob(t), ch => ch.charCodeAt(0));
 const normWord = w => w.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
+/* v2: several answers unlock it (one encrypted box per answer). Answers are compared by
+   sound, so spellings don't matter: Khushi = Kushi = Khusi, Khushboo = Kushboo = Khushbu. */
+const canonWord = w => w.normalize("NFKC").toLowerCase().replace(/[^a-z]/g, "").replace(/h/g, "").replace(/ee/g, "i").replace(/oo|o|u/g, "u").replace(/(.)\1+/g, "$1");
 async function openVault(word) {
-  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(normWord(word)), "PBKDF2", false, ["deriveKey"]);
+  const v2 = !!VAULT.boxes, w = v2 ? canonWord(word) : normWord(word);
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(w), "PBKDF2", false, ["deriveKey"]);
   const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64u8(VAULT.salt), iterations: VAULT.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64u8(VAULT.iv) }, key, b64u8(VAULT.ct));
-  return JSON.parse(new TextDecoder().decode(plain));
+  for (const bx of (v2 ? VAULT.boxes : [VAULT])) {
+    try { return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64u8(bx.iv) }, key, b64u8(bx.ct)))); } catch (e) {}
+  }
+  throw new Error("wrong word");
 }
 function lockForm(body) {
   body.textContent = "";
@@ -1190,7 +1196,7 @@ function lockForm(body) {
       Object.assign(CODES, await openVault(inp.value)); localStorage.setItem("santaCodes", JSON.stringify(CODES));
       renderVouchers(); const r = body.getBoundingClientRect(); confettiBurst(r.left + r.width / 2, r.top + 20); sfx("magic", .6); buzz([30, 30, 90]);
     } catch (e) {
-      b.disabled = false; b.textContent = "Unlock 🔓"; msg.textContent = "Hmm, that's not it. Try again! 🎅"; buzz(120);
+      b.disabled = false; b.textContent = "Unlock 🔓"; msg.textContent = VAULT.wrong || "Hmm, that's not it. Try again! 🎅"; buzz(120);
       gsap.fromTo(w, { x: -8 }, { x: 0, duration: .5, ease: "elastic.out(1, .3)" });
     }
   };
@@ -1223,7 +1229,7 @@ function renderVouchers() {
   amazonBody($("amzBody"));
 }
 renderVouchers();
-fetch("codes.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.ct) { VAULT = j; renderVouchers(); } }).catch(() => {});
+fetch("codes.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (j && (j.ct || j.boxes)) { VAULT = j; renderVouchers(); } }).catch(() => {});
 
 async function pickShow(it, kind) {
   state.movie = it.name; save();

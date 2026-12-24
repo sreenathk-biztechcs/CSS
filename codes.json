@@ -1,0 +1,17 @@
+{
+ "v": 2,
+ "iter": 310000,
+ "salt": "VTlvgsYiIHMyFMO6CpHelg==",
+ "boxes": [
+  {
+   "iv": "LSCYoFzj/TdVfw5Y",
+   "ct": "Y2g66wtRVKHEVd3R4RLuYzgjU8Ek7c8vQCIffyv4xaU2rUeq4HPM3LuCN5GU4wPdfoc4Hx5yroitQt+loVrzQPRB0Ptud9lt/XWyDyxnaLeNQXSzbA=="
+  },
+  {
+   "iv": "6AdPs0FLrom93kzx",
+   "ct": "TaPKaXQpyssjKSQfDDV/NyqDXVebPIlRDtIbOlKORts5mGcCIKOGdk/kC+vGGX/LCI6xKaiVLkdoSiCRzYFTxtqhdwtQtFN35M2U0lTYf4LXFZodhA=="
+  }
+ ],
+ "hint": "HR verification\nTwo bright stars on your team have almost the same name.\nThe tall one's name means happiness \ud83d\ude0a,\nthe small one's name means fragrance \ud83c\udf38.\nBoth are smart and always on the go! \u26a1\nType either name to unlock your gift.",
+ "wrong": "Not quite! Think \ud83d\ude0a happiness or \ud83c\udf38 fragrance\u2026 try again!"
+}
