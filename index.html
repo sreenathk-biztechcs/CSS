@@ -271,6 +271,10 @@ button { font-family: inherit; }
 .voucher .vault input { font: 600 17px Poppins, sans-serif; padding: 10px 12px; border-radius: 10px; border: 2px solid #e2c56b; outline: none; color: var(--ink); background: #fffaf0; }
 .voucher .vault input:focus { border-color: var(--green); }
 .voucher .vbtn { font: 700 15px Poppins, sans-serif; padding: 10px; border-radius: 10px; border: 0; color: #fff; background: var(--green); cursor: pointer; }
+.voucher .mailnote { margin-top: 4px; font-size: 15px; line-height: 1.45; }
+.voucher .mailnote b { color: var(--green); }
+.voucher .claim { display: block; margin-top: 10px; text-align: center; font: 700 16px Poppins, sans-serif; padding: 12px; border-radius: 12px; color: #fff; text-decoration: none; background: linear-gradient(135deg, #ff9900, #e47911); box-shadow: 0 6px 16px rgba(228,121,17,.45); }
+.voucher .claimsub { font-size: 12px; color: #777; text-align: center; margin-top: 6px; }
 .voucher .vmsg { font-size: 13px; color: var(--red); min-height: 1em; }
 .voucher canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; transition: opacity .6s; }
 .howto { margin-top: 14px; text-align: left; font-size: 14px; line-height: 1.6; background: rgba(255,255,255,.12); border-radius: 14px; padding: 12px 14px 12px 32px; backdrop-filter: blur(6px); }
@@ -425,8 +429,8 @@ body.has3d .biggift { display: none; }
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/MotionPathPlugin.min.js"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
-<script type="module" src="js/world.js"></script>
-<script type="module" src="js/flight.js"></script>
+<script type="module" src="js/world.js?v=20261224"></script>
+<script type="module" src="js/flight.js?v=20261224"></script>
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -578,7 +582,7 @@ body.has3d .biggift { display: none; }
     <ol class="howto">
       <li>Open BookMyShow and choose your show and seats.</li>
       <li>At payment, pick <b>Gift Voucher / Gift Card</b>.</li>
-      <li>Enter the card number and PIN. Enjoy! 🍿</li>
+      <li>Enter the card number and PIN from that email. Enjoy! 🍿</li>
     </ol>
     <div class="vbtns"><a class="btn" id="bmsLink" target="_blank" rel="noopener">Book on BookMyShow</a></div>
   </div>
@@ -607,8 +611,8 @@ body.has3d .biggift { display: none; }
       <canvas></canvas>
     </div>
     <ol class="howto">
-      <li>In the Amazon app go to <b>Amazon Pay → Add Gift Card</b>.</li>
-      <li>Enter the claim code. The amount lands in your balance.</li>
+      <li>Tap <b>Claim my gift card</b> on the card above.</li>
+      <li>Sign in to Amazon. The amount lands in your Amazon Pay balance.</li>
       <li>Shop for anything you love! 🛒</li>
     </ol>
     <div class="vbtns"><a class="btn" id="amzLink" target="_blank" rel="noopener">Start shopping</a></div>
@@ -690,7 +694,7 @@ body.has3d .biggift { display: none; }
 </defs></svg>
 <div id="opening">
   <div class="thorwrap">
-    <img class="thor" src="img/santa_thor.png" alt="Your Secret Santa as Thor, raising his hammer">
+    <img class="thor" src="img/santa_thor.png?v=20261224" alt="Your Secret Santa as Thor, raising his hammer">
     <svg class="bolt b1" viewBox="0 0 48 92"><path d="M30 0 L8 46 L24 46 L12 92 L44 36 L27 36 L40 0 Z"/></svg>
     <svg class="bolt b2" viewBox="0 0 48 92"><path d="M30 0 L8 46 L24 46 L12 92 L44 36 L27 36 L40 0 Z"/></svg>
     <svg class="bolt b3" viewBox="0 0 48 92"><path d="M30 0 L8 46 L24 46 L12 92 L44 36 L27 36 L40 0 Z"/></svg>
@@ -1193,11 +1197,30 @@ function lockForm(body) {
   b.addEventListener("click", go); inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
   body.append(w);
 }
+/* BookMyShow: the card was emailed straight to her Biztech mailbox, so the page only points there */
+function mailNote(body) {
+  body.textContent = "";
+  const n = el("div", "mailnote");
+  n.append(el("b", null, "📬 Already in your inbox!"),
+    document.createTextNode(" It was emailed to your Biztech mail, with the card number and PIN."));
+  body.append(n);
+}
+/* Amazon: a claim link (opened only if it really is an amazon.in link) and/or a claim code */
+function amazonBody(body) {
+  const link = CODES.amazonLink && /^https:\/\/www\.amazon\.in\//.test(CODES.amazonLink) ? CODES.amazonLink : "";
+  if (!link) { fillVoucher(body, [["Claim code", CODES.amazon]]); return; }
+  body.textContent = "";
+  const a = el("a", "claim", "🎁 Claim my gift card");
+  a.href = link; a.target = "_blank"; a.rel = "noopener";
+  a.addEventListener("click", () => { sfx("magic", .5); buzz(40); });
+  body.append(a, el("div", "claimsub", "Opens Amazon and adds it to your Amazon Pay balance"));
+  if (CODES.amazon) body.append(codeRow("Claim code", CODES.amazon));
+}
 function renderVouchers() {
-  const need = !(CODES.bmsCard || CODES.amazon) && VAULT;
-  if (need) { lockForm($("bmsBody")); lockForm($("amzBody")); return; }
-  fillVoucher($("bmsBody"), [["Card number", CODES.bmsCard], ["PIN", CODES.bmsPin]]);
-  fillVoucher($("amzBody"), [["Claim code", CODES.amazon]]);
+  if (CODES.bmsCard) fillVoucher($("bmsBody"), [["Card number", CODES.bmsCard], ["PIN", CODES.bmsPin]]);
+  else mailNote($("bmsBody"));
+  if (!(CODES.amazon || CODES.amazonLink) && VAULT) { lockForm($("amzBody")); return; }
+  amazonBody($("amzBody"));
 }
 renderVouchers();
 fetch("codes.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.ct) { VAULT = j; renderVouchers(); } }).catch(() => {});
@@ -1508,7 +1531,7 @@ $("replay").addEventListener("click", () => {
 /* ================= GAME 3: Christmas Doomsday (original characters) ================= */
 const hc = $("heroCv"), hx = hc.getContext("2d");
 const santaImg = new Image();   // the guide Santa's own drawing, reused in the game
-santaImg.src = "img/santa_thor.png";
+santaImg.src = "img/santa_thor.png?v=20261224";
 const H = { run: false, loop: false, phase: "", met: [], bombs: [], men: [], cookies: [], parts: [], beams: [], words: [], shield: 100, kills: 0, need: 10,
             boss: null, spawn: 0, spawnN: 0, t: 0, shake: 0, flash: 0, last: 0, W: 0, Ht: 0, town: [], stars: [], combo: 0, comboT: 0, power: 0,
             santaY: 0, kick: 0, quote: null, tauntT: 4, bolt: null, toss: null };

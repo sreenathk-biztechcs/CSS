@@ -40,13 +40,17 @@ def ask(label: str, hidden: bool = True) -> str:
 
 
 def main() -> int:
-    print("Secret Santa: lock the gift-card codes\n(typing of the codes is hidden; press Enter to skip one)\n")
+    print("Secret Santa: lock the gift card\n(typing is hidden, pasting works; press Enter to skip one)\n")
     codes = {
-        "bmsCard": ask("BookMyShow gift card number"),
-        "bmsPin": ask("BookMyShow gift card PIN"),
-        "amazon": ask("Amazon Pay claim code"),
+        "amazonLink": ask("Amazon Pay gift card LINK (https://www.amazon.in/g/...)"),
+        "amazon": ask("Amazon Pay claim code (Enter to skip)"),
+        "bmsCard": ask("BookMyShow card number (Enter to skip: it was emailed to her)"),
+        "bmsPin": ask("BookMyShow PIN (Enter to skip)"),
     }
     codes = {k: v for k, v in codes.items() if v}
+    if codes.get("amazonLink") and not codes["amazonLink"].startswith("https://www.amazon.in/"):
+        print("The Amazon link must start with https://www.amazon.in/ , nothing written.")
+        return 1
     if not codes:
         print("No codes entered, nothing written.")
         return 1
